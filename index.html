@@ -1,0 +1,3984 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aligmontionmager v3.6 - Motion, Camera &amp; Video Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.22);
+      --glass-bg-strong: rgba(255, 255, 255, 0.34);
+      --glass-bg-deep: rgba(7, 36, 52, 0.86);
+      --glass-border: rgba(255, 255, 255, 0.52);
+      --glass-highlight: inset 0 1.5px 2px rgba(255, 255, 255, 0.78), inset 0 -2px 4px rgba(2, 48, 68, 0.24);
+      --glass-shadow: 0 14px 36px rgba(2, 44, 67, 0.26);
+      --glass-blur: blur(26px) saturate(200%);
+      --transition-spring: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      --wallpaper-overlay-opacity: 0.25;
+      --splash-duration: 2400ms;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      color: #ffffff;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(167, 243, 208, 0.85) 0%, transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(125, 211, 252, 0.82) 0%, transparent 48%),
+        radial-gradient(circle at 52% 58%, rgba(45, 212, 191, 0.55) 0%, transparent 56%),
+        linear-gradient(155deg, #0d9488 0%, #0284c7 52%, #0369a1 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      position: relative;
+      transition: background 0.35s ease;
+    }
+
+    /* Animated Entry Splash Screen (Inspired by app launch sequence) */
+    #entrySplashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(34, 211, 238, 0.22) 0%, transparent 52%),
+        radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.16) 0%, transparent 48%),
+        linear-gradient(165deg, #040d16 0%, #071b2b 52%, #04101c 100%);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
+    }
+
+    #entrySplashScreen.splash-exiting {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    #entrySplashScreen.splash-hidden {
+      display: none;
+    }
+
+    .splash-glow-ring {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 32px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(56, 189, 248, 0.12));
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      box-shadow:
+        0 0 42px rgba(34, 211, 238, 0.35),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .splash-halo-pulse {
+      position: absolute;
+      width: 148px;
+      height: 148px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.32) 0%, rgba(16, 185, 129, 0.08) 55%, transparent 75%);
+      pointer-events: none;
+      animation: splashHaloBreathe 2.2s ease-in-out infinite;
+    }
+
+    @keyframes splashHaloBreathe {
+      0%, 100% {
+        transform: scale(0.92);
+        opacity: 0.65;
+      }
+      50% {
+        transform: scale(1.12);
+        opacity: 1;
+      }
+    }
+
+    /* Style 1: Spring Scale & Glow */
+    @keyframes splashSpringLogo {
+      0% {
+        opacity: 0;
+        transform: scale(0.55) translateY(16px);
+        filter: blur(8px);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(1.06) translateY(-2px);
+        filter: blur(0px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        filter: blur(0px);
+      }
+    }
+
+    @keyframes splashSpringText {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.96);
+        filter: blur(6px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0px);
+      }
+    }
+
+    /* Style 2: Slide Up Wave */
+    @keyframes splashWaveLogo {
+      0% {
+        opacity: 0;
+        transform: translateY(36px) rotate(-6deg) scale(0.86);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(-4px) rotate(1.5deg) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg) scale(1);
+      }
+    }
+
+    @keyframes splashWaveText {
+      0% {
+        opacity: 0;
+        transform: translateY(24px);
+        letter-spacing: 0.14em;
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+        letter-spacing: -0.025em;
+      }
+    }
+
+    /* Style 3: Pulse Pop */
+    @keyframes splashPopLogo {
+      0% {
+        opacity: 0;
+        transform: scale(0.35);
+      }
+      55% {
+        opacity: 1;
+        transform: scale(1.14);
+      }
+      80% {
+        transform: scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes splashPopText {
+      0% {
+        opacity: 0;
+        transform: scale(0.85) translateY(10px);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(1.03) translateY(0);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .splash-anim-spring .splash-logo-box {
+      animation: splashSpringLogo 0.85s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+    }
+
+    .splash-anim-spring .splash-title-text {
+      opacity: 0;
+      animation: splashSpringText 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+    }
+
+    .splash-anim-spring .splash-sub-text {
+      opacity: 0;
+      animation: splashSpringText 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.42s forwards;
+    }
+
+    .splash-anim-wave .splash-logo-box {
+      animation: splashWaveLogo 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .splash-anim-wave .splash-title-text {
+      opacity: 0;
+      animation: splashWaveText 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+    }
+
+    .splash-anim-wave .splash-sub-text {
+      opacity: 0;
+      animation: splashSpringText 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
+    }
+
+    .splash-anim-pop .splash-logo-box {
+      animation: splashPopLogo 0.82s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .splash-anim-pop .splash-title-text {
+      opacity: 0;
+      animation: splashPopText 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s forwards;
+    }
+
+    .splash-anim-pop .splash-sub-text {
+      opacity: 0;
+      animation: splashSpringText 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
+    }
+
+    .splash-progress-track {
+      width: 168px;
+      height: 3px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      margin-top: 22px;
+    }
+
+    .splash-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #34d399, #38bdf8, #ffffff);
+      transition: width linear;
+    }
+
+    /* Custom Wallpaper Layer */
+    #customWallpaperLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-position: center center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, filter 0.35s ease;
+    }
+
+    #customWallpaperLayer.has-wallpaper {
+      opacity: 1;
+    }
+
+    #customWallpaperScrim {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: rgba(4, 24, 38, var(--wallpaper-overlay-opacity));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, background 0.35s ease;
+    }
+
+    #customWallpaperScrim.has-wallpaper {
+      opacity: 1;
+    }
+
+    body.custom-wallpaper-active {
+      background: #061826;
+    }
+
+    body.custom-wallpaper-active .ambient-orb {
+      display: none;
+    }
+
+    body.solid-ui-mode {
+      background: #0c1926;
+      --glass-bg: #15283b;
+      --glass-bg-strong: #1e3852;
+      --glass-bg-deep: #0f1e2d;
+      --glass-border: #38bdf8;
+      --glass-highlight: none;
+      --glass-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      --glass-blur: none;
+    }
+
+    .liquid-glass {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-highlight), var(--glass-shadow);
+      transition: var(--transition-spring);
+    }
+
+    .liquid-glass-strong {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.44) 0%, rgba(167, 243, 208, 0.34) 50%, rgba(125, 211, 252, 0.38) 100%);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1.25px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        inset 0 2px 2.5px rgba(255, 255, 255, 0.9),
+        inset 0 -2px 6px rgba(6, 78, 59, 0.24),
+        0 16px 38px rgba(2, 44, 67, 0.32);
+      transition: var(--transition-spring);
+    }
+
+    body.solid-ui-mode .liquid-glass-strong {
+      background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+      border: 1.25px solid #7dd3fc;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .liquid-glass-deep {
+      background: var(--glass-bg-deep);
+      backdrop-filter: blur(32px) saturate(200%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-highlight), 0 22px 54px rgba(0, 15, 28, 0.55);
+      transition: var(--transition-spring);
+    }
+
+    body.solid-ui-mode .liquid-glass-deep {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: #102030;
+    }
+
+    .liquid-pill-btn:active,
+    .liquid-card-press:active {
+      transform: scale(0.96);
+    }
+
+    .liquid-card-press:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.78);
+    }
+
+    /* 3D Perspective View Stage */
+    .views-stage {
+      perspective: 1200px;
+      position: relative;
+      min-height: 75vh;
+    }
+
+    .view-section {
+      opacity: 0;
+      transform: translate3d(0, 18px, -32px) rotateX(2deg) scale(0.97);
+      filter: blur(5px);
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      transition:
+        opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.36s ease;
+    }
+
+    .view-section.active {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
+      filter: blur(0px);
+      pointer-events: auto;
+      position: relative;
+    }
+
+    @keyframes drawerMorphIn {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+        filter: blur(4px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    .drawer-panel {
+      animation: drawerMorphIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .workspace-shell,
+    .camera-shell {
+      opacity: 0;
+      transform: scale(0.95) translateY(18px);
+      filter: blur(8px);
+      pointer-events: none;
+      transition:
+        opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.34s ease;
+    }
+
+    .workspace-shell.open,
+    .camera-shell.open {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      filter: blur(0);
+      pointer-events: auto;
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.36);
+      border-radius: 9999px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-6px) rotate(1.2deg);
+      }
+    }
+
+    .mascot-float {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseBubble {
+      0%, 100% {
+        box-shadow: 0 0 20px rgba(255, 255, 255, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.9);
+      }
+      50% {
+        box-shadow: 0 0 30px rgba(125, 211, 252, 0.85), inset 0 2px 4px rgba(255, 255, 255, 1);
+      }
+    }
+
+    .center-bubble-glow {
+      animation: pulseBubble 3.2s ease-in-out infinite;
+    }
+
+    @keyframes recBlink {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.35;
+        transform: scale(0.82);
+      }
+    }
+
+    .rec-dot-pulse {
+      animation: recBlink 1s ease-in-out infinite;
+    }
+
+    .dynamic-island {
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dynamic-island.expanded {
+      width: 248px;
+      border-radius: 9999px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+
+    /* Floating Rounded iPhone Bubble Dockbar */
+    .dock-bubble-shell {
+      border-radius: 9999px;
+      padding: 6px 8px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.3) 0%, rgba(167, 243, 208, 0.2) 50%, rgba(125, 211, 252, 0.26) 100%);
+      border: 1.3px solid rgba(255, 255, 255, 0.68);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.88),
+        inset 0 -3px 7px rgba(2, 44, 67, 0.26),
+        0 18px 42px rgba(2, 44, 67, 0.38);
+    }
+
+    body.solid-ui-mode .dock-bubble-shell {
+      background: #14273a;
+      border: 1.3px solid #38bdf8;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5);
+    }
+
+    .dock-sliding-pill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.68) 0%, rgba(167, 243, 208, 0.34) 50%, rgba(125, 211, 252, 0.38) 100%);
+      border: 1.25px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.96),
+        inset 0 -2px 5px rgba(2, 44, 67, 0.25),
+        0 8px 20px rgba(2, 44, 67, 0.3);
+      backdrop-filter: blur(18px) saturate(210%);
+      -webkit-backdrop-filter: blur(18px) saturate(210%);
+      pointer-events: none;
+      z-index: 1;
+      transform-origin: center center;
+      transition:
+        transform 0.45s cubic-bezier(0.2, 1.22, 0.26, 1),
+        width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.25s ease;
+      will-change: transform, width, height;
+    }
+
+    .dock-sliding-pill.scrubbing {
+      transition: none;
+      transform: var(--pill-transform, translate3d(0, 0, 0)) scale(1.1);
+      box-shadow:
+        inset 0 2.5px 3.5px rgba(255, 255, 255, 1),
+        0 16px 32px rgba(56, 189, 248, 0.5);
+    }
+
+    .dock-item {
+      position: relative;
+      z-index: 2;
+      border-radius: 9999px;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .dock-item.is-scrub-hover {
+      transform: scale(1.1);
+      color: #ffffff;
+    }
+
+    body.solid-ui-mode .dock-sliding-pill {
+      background: rgba(56, 189, 248, 0.3);
+      border: 1.2px solid #7dd3fc;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.48);
+    }
+
+    .dock-wrapper-bottom {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 456px;
+      z-index: 45;
+    }
+
+    .dock-wrapper-compact {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: auto;
+      min-width: 300px;
+      max-width: 372px;
+      z-index: 45;
+    }
+
+    .dock-wrapper-top {
+      position: fixed;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 456px;
+      z-index: 45;
+    }
+
+    .dock-wrapper-side {
+      position: fixed;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 68px;
+      z-index: 45;
+    }
+
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(74px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+    }
+
+    body.solid-ui-mode .ambient-orb {
+      display: none;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.25);
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2px solid #0284c7;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+
+    .viewfinder-grid-line-v1 {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 33.3333%;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.34);
+      pointer-events: none;
+    }
+
+    .viewfinder-grid-line-v2 {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 66.6666%;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.34);
+      pointer-events: none;
+    }
+
+    .viewfinder-grid-line-h1 {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 33.3333%;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.34);
+      pointer-events: none;
+    }
+
+    .viewfinder-grid-line-h2 {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 66.6666%;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.34);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-300 selection:text-slate-950">
+
+  <!-- Animated Entry Splash Overlay -->
+  <div id="entrySplashScreen" class="splash-anim-spring" role="dialog" aria-label="Animasi Awal Masuk Aligmontionmager">
+    <div class="relative flex flex-col items-center justify-center text-center max-w-sm">
+      <div class="splash-halo-pulse" aria-hidden="true"></div>
+
+      <div id="splashLogoBox" class="splash-glow-ring splash-logo-box mb-5">
+        <!-- Rendered dynamically via renderSplashScreen() -->
+      </div>
+
+      <h1 id="splashTitleText" class="splash-title-text text-3xl sm:text-4xl font-black tracking-tight text-white drop-shadow-[0_4px_20px_rgba(56,189,248,0.45)]">
+        aligmontionmager
+      </h1>
+
+      <p id="splashSubtitleText" class="splash-sub-text text-[11px] font-extrabold tracking-[0.2em] uppercase text-cyan-200 mt-2">
+        v3.6 • MOTION, CAMERA &amp; VIDEO STUDIO
+      </p>
+
+      <div class="splash-progress-track" aria-hidden="true">
+        <div id="splashProgressFill" class="splash-progress-fill"></div>
+      </div>
+
+      <button onclick="dismissEntrySplashNow()" class="mt-5 px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-[10px] font-bold tracking-wider uppercase text-cyan-100 transition-all cursor-pointer">
+        Lewati Animasi
+      </button>
+    </div>
+  </div>
+
+  <!-- Custom Wallpaper & Scrim Layers -->
+  <div id="customWallpaperLayer" aria-hidden="true"></div>
+  <div id="customWallpaperScrim" aria-hidden="true"></div>
+
+  <!-- Ambient Liquid Glass Orbs -->
+  <div class="ambient-orb w-80 h-80 bg-emerald-300 -top-16 -left-16"></div>
+  <div class="ambient-orb w-96 h-96 bg-sky-300 top-24 -right-20"></div>
+  <div class="ambient-orb w-80 h-80 bg-teal-200 bottom-12 left-1/4"></div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="fixed top-12 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 -translate-y-4 transition-all duration-300 w-[92%] max-w-md">
+    <div class="liquid-glass-deep rounded-full px-4 py-2.5 flex items-center gap-3 shadow-2xl border border-white/45">
+      <div class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center shrink-0">
+        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p id="toastTitle" class="text-xs font-bold text-white tracking-wide">Notifikasi Sistem</p>
+        <p id="toastMessage" class="text-[11px] text-cyan-100 truncate">Perubahan berhasil diterapkan.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div id="appRoot" class="relative z-10 min-h-screen max-w-lg mx-auto pb-28 transition-all duration-300">
+
+    <!-- Top Status Bar & Interactive Dynamic Island -->
+    <div class="sticky top-0 z-30 px-5 pt-2 pb-1.5 flex items-center justify-between select-none">
+      <span id="iosLiveClock" class="text-[13px] font-bold tracking-tight text-white w-14">17:51</span>
+
+      <button id="dynamicIslandPill" onclick="toggleDynamicIsland()" class="dynamic-island w-34 h-7 rounded-full bg-slate-950/90 backdrop-blur-xl border border-white/25 px-3 flex items-center justify-between shadow-lg cursor-pointer">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+        <span id="dynamicIslandLabel" class="text-[10px] font-bold text-cyan-100 tracking-tight truncate mx-1.5">Engine 60FPS</span>
+        <svg class="w-3 h-3 text-cyan-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </button>
+
+      <div class="flex items-center gap-1.5 w-16 justify-end">
+        <svg class="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 24 24">
+          <rect x="2" y="14" width="3" height="6" rx="1" />
+          <rect x="7" y="11" width="3" height="9" rx="1" />
+          <rect x="12" y="7" width="3" height="13" rx="1" />
+          <rect x="17" y="3" width="3" height="17" rx="1" />
+        </svg>
+        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+        </svg>
+        <div class="px-1.5 py-0.5 rounded-full bg-emerald-300 text-slate-950 text-[9px] font-black leading-none">
+          100
+        </div>
+      </div>
+    </div>
+
+    <!-- Views Stage -->
+    <div class="views-stage">
+
+      <!-- VIEW 1: HOME SCREEN -->
+      <main id="viewHome" class="view-section active px-4 pt-2 pb-6">
+        <header class="flex items-center justify-between mb-3.5">
+          <div class="flex items-center gap-3">
+            <div id="appHeaderLogoContainer" class="w-12 h-12 rounded-full liquid-glass-strong flex items-center justify-center relative overflow-hidden shrink-0">
+              <!-- Dynamic Brand Logo Rendered by JS -->
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h1 id="homeBrandHeading" class="text-[17px] font-extrabold tracking-tight text-white leading-tight">aligmontionmager</h1>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/25 border border-white/40 text-white">v3.6</span>
+              </div>
+              <p class="text-[11px] font-medium text-cyan-50 tracking-wide">Edit • Create • Inspire</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="openNotificationsModal()" aria-label="Notifikasi" class="w-11 h-11 rounded-full liquid-glass liquid-pill-btn flex items-center justify-center relative">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              <span id="notifDot" class="w-2.5 h-2.5 rounded-full bg-rose-400 border border-white absolute top-2 right-2.5"></span>
+            </button>
+
+            <button onclick="openSettingsModal()" aria-label="Pengaturan" class="w-11 h-11 rounded-full liquid-glass liquid-pill-btn flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="relative flex items-center justify-between mb-3.5 pt-1 min-h-[140px]">
+          <div class="z-10 max-w-[58%]">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass mb-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-200"></span>
+              <span class="text-[10px] font-bold text-white">Bright Liquid Glass 3.6</span>
+            </div>
+            <h2 class="text-[28px] font-extrabold leading-[1.06] tracking-tight text-white">
+              Edit. Create.
+              <span class="block text-emerald-100">Inspire.</span>
+            </h2>
+            <p class="text-xs text-white/90 mt-1.5 leading-relaxed font-medium">
+              5.000 efek gerak, 100 filter pro, kamera studio, dan kontrol rasio presisi.
+            </p>
+          </div>
+
+          <div id="heroMascotContainer" class="w-[144px] h-[144px] shrink-0 relative flex items-center justify-center mascot-float">
+            <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-[0_14px_24px_rgba(2,44,67,0.38)]" fill="none">
+              <defs>
+                <linearGradient id="helmetGrad" x1="40" y1="30" x2="160" y2="140" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="65%" stop-color="#E0F2FE" />
+                  <stop offset="100%" stop-color="#7DD3FC" />
+                </linearGradient>
+                <linearGradient id="visorGrad" x1="55" y1="62" x2="145" y2="115" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0F172A" />
+                  <stop offset="55%" stop-color="#0369A1" />
+                  <stop offset="100%" stop-color="#0D9488" />
+                </linearGradient>
+                <linearGradient id="ringOrbit" x1="20" y1="130" x2="185" y2="110" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#A7F3D0" />
+                  <stop offset="50%" stop-color="#FFFFFF" />
+                  <stop offset="100%" stop-color="#7DD3FC" />
+                </linearGradient>
+              </defs>
+              <rect x="22" y="24" width="34" height="28" rx="9" transform="rotate(-14 22 24)" fill="rgba(255,255,255,0.35)" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" />
+              <path d="M36 31L46 35.5L37.5 42L36 31Z" fill="#FFFFFF" />
+              <path d="M174 36L176.5 42.5L183 45L176.5 47.5L174 54L171.5 47.5L165 45L171.5 42.5L174 36Z" fill="#ECFDF5" />
+              <path d="M26 98L28 103L33 105L28 107L26 112L24 107L19 105L24 103L26 98Z" fill="#A7F3D0" />
+              <rect x="38" y="68" width="16" height="36" rx="8" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1.5" />
+              <rect x="146" y="68" width="16" height="36" rx="8" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1.5" />
+              <path d="M46 70C46 36 154 36 154 70" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" />
+              <rect x="50" y="46" width="100" height="82" rx="40" fill="url(#helmetGrad)" stroke="#FFFFFF" stroke-width="2" />
+              <rect x="60" y="64" width="80" height="40" rx="18" fill="url(#visorGrad)" stroke="#FFFFFF" stroke-width="2" />
+              <path d="M100 72L90 93H95.5L97.5 88.2H103.5L105.5 93H111L101 72H100ZM99 84.5L100.5 80.5L102 84.5H99Z" fill="#67E8F9" />
+              <path d="M122 83C124 80 129 80 131 83" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M94 114C98 118 104 118 108 114" stroke="#0284C7" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M68 130C68 122 132 122 132 130L140 166H60L68 130Z" fill="url(#helmetGrad)" stroke="#FFFFFF" stroke-width="1.5" />
+              <path d="M100 136L93 152H97.5L99 148.5H103L104.5 152H109L102 136H100Z" fill="#0284C7" />
+              <rect x="42" y="122" width="22" height="24" rx="10" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" />
+              <rect x="49" y="108" width="9" height="18" rx="4.5" fill="#FFFFFF" />
+              <ellipse cx="102" cy="134" rx="82" ry="20" transform="rotate(-10 102 134)" stroke="url(#ringOrbit)" stroke-width="3.5" stroke-linecap="round" />
+            </svg>
+          </div>
+        </section>
+
+        <!-- Quick Aspect Ratio Selector -->
+        <section class="liquid-glass rounded-[24px] p-2.5 mb-3.5">
+          <div class="flex items-center justify-between px-1 mb-2">
+            <span class="text-[11px] font-extrabold text-white tracking-wide flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="14" rx="2.5" />
+              </svg>
+              <span>Pilih Rasio Kanvas Cepat</span>
+            </span>
+            <span id="homeSelectedRatioBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/25 text-white">16:9 YouTube</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5" id="homeRatioPills">
+            <button onclick="selectHomeAspectRatio('16:9')" data-home-ratio="16:9" class="home-ratio-btn py-1.5 rounded-full bg-white text-slate-950 text-[11px] font-extrabold transition-all">16:9</button>
+            <button onclick="selectHomeAspectRatio('9:16')" data-home-ratio="9:16" class="home-ratio-btn py-1.5 rounded-full bg-white/15 text-white text-[11px] font-bold transition-all">9:16</button>
+            <button onclick="selectHomeAspectRatio('1:1')" data-home-ratio="1:1" class="home-ratio-btn py-1.5 rounded-full bg-white/15 text-white text-[11px] font-bold transition-all">1:1</button>
+            <button onclick="selectHomeAspectRatio('4:5')" data-home-ratio="4:5" class="home-ratio-btn py-1.5 rounded-full bg-white/15 text-white text-[11px] font-bold transition-all">4:5</button>
+            <button onclick="selectHomeAspectRatio('21:9')" data-home-ratio="21:9" class="home-ratio-btn py-1.5 rounded-full bg-white/15 text-white text-[11px] font-bold transition-all">21:9</button>
+          </div>
+        </section>
+
+        <!-- New Project Button -->
+        <button onclick="openEditorWorkspace('Proyek Baru', 'new')" class="w-full liquid-glass-strong liquid-pill-btn rounded-full p-3 mb-4 flex items-center justify-between group cursor-pointer">
+          <div class="flex items-center gap-3.5 pl-2">
+            <div class="w-10 h-10 rounded-full bg-white/25 border border-white/55 flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <circle cx="6" cy="6" r="3" />
+                <circle cx="6" cy="18" r="3" />
+                <line x1="20" y1="4" x2="8.12" y2="15.88" />
+                <line x1="14.47" y1="14.48" x2="20" y2="20" />
+                <line x1="8.12" y1="8.12" x2="12" y2="12" />
+              </svg>
+            </div>
+            <div class="text-left">
+              <span class="block text-[17px] font-extrabold text-white tracking-tight">New Project</span>
+              <span id="newProjectSubMeta" class="block text-[11px] text-white/90 font-medium">Rasio 16:9 • 1080P • 60 FPS</span>
+            </div>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-white/30 border border-white/60 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
+        </button>
+
+        <!-- 8 Quick Tools -->
+        <section class="grid grid-cols-4 gap-2.5 mb-3.5">
+          <button onclick="quickActionTrigger('Auto Cut')" class="liquid-glass liquid-card-press rounded-[22px] py-3 px-1.5 flex flex-col items-center justify-center gap-2">
+            <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+              </svg>
+            </div>
+            <span class="text-[11px] font-semibold text-white text-center leading-tight">Auto Cut</span>
+          </button>
+
+          <button onclick="openLocalAIModal('-di')" class="liquid-glass liquid-card-press rounded-[22px] py-3 px-1.5 flex flex-col items-center justify-center gap-2 relative">
+            <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center relative">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.4l-1.9-5.8L4 10.7l6.1-1.9L12 3z" />
+              </svg>
+              <span class="absolute -bottom-1 -right-1.5 text-[8px] font-extrabold px-1.5 py-0.5 rounded-full bg-white text-slate-950">AI</span>
+            </div>
+            <span class="text-[11px] font-semibold text-white text-center leading-tight">AI Enhance</span>
+          </button>
+
+          <button onclick="openEditorWithDrawer('ratio')" class="liquid-glass liquid-card-press rounded-[22px] py-3 px-1.5 flex flex-col items-center justify-center gap-2">
+            <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              </svg>
+            </div>
+            <span class="text-[11px] font-semibold text-white text-center leading-tight">Ubah Rasio</span>
+          </button>
+
+          <button onclick="switchMainTab('template')" class="liquid-glass liquid-card-press rounded-[22px] py-3 px-1.5 flex flex-col items-center justify-center gap-2">
+            <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+              </svg>
+            </div>
+            <span class="text-[11px] font-semibold text-white text-center leading-tight">Templates</span>
+          </button>
+
+          <button onclick="openEditorWithDrawer('features')" class="liquid-glass liquid-card-press rounded-[22px] py-3 px-1.5 flex flex-col items-center justify-center gap-2">
+            <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 4V2m0 14v-2M8 9h2m10 0h2M17.8 11.8L19 13M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5" />
+              </svg>
+            </div>
+            <span class="text-[11px] font-semibold text-white text-center leading-tight">AI Effects</span>
+          </button>
+
+          <button onclick="openEditorWithDrawer('filters')" class="liquid-glass liquid-card-press rounded-[22px] py-3 px-1.5 flex flex-col items-center justify-center gap-2">
+            <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+              </svg>
+            </div>
+            <span class="text-[11px] font-semibold text-white text-center leading-tight">Filter (100)</span>
+          </button>
+
+          <button onclick="openEditorWithDrawer('layers')" class="liquid-glass liquid-card-press rounded-[22px] py-3 px-1.5 flex flex-col items-center justify-center gap-2">
+            <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                <rect x="4" y="4" width="16" height="16" rx="3" />
+              </svg>
+            </div>
+            <span class="text-[11px] font-semibold text-white text-center leading-tight">Teks &amp; Layer</span>
+          </button>
+
+          <button onclick="openEditorWithDrawer('features')" class="liquid-glass liquid-card-press rounded-[22px] py-3 px-1.5 flex flex-col items-center justify-center gap-2">
+            <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                <rect x="4" y="4" width="6.5" height="6.5" rx="2" />
+                <rect x="13.5" y="4" width="6.5" height="6.5" rx="2" />
+                <rect x="4" y="13.5" width="6.5" height="6.5" rx="2" />
+                <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2" />
+              </svg>
+            </div>
+            <span class="text-[11px] font-semibold text-white text-center leading-tight">More 5.000</span>
+          </button>
+        </section>
+
+        <!-- Camera Photo & Video + Phone Gallery Strip -->
+        <section class="grid grid-cols-2 gap-2.5 mb-4">
+          <button onclick="openCameraStudio('photo')" class="liquid-glass-strong liquid-card-press rounded-full p-2.5 flex items-center justify-between gap-2 text-left cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-9 h-9 rounded-full bg-white/25 border border-white/50 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <circle cx="12" cy="13" r="3.5" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <span class="block text-[11px] font-extrabold text-white truncate">Kamera Studio</span>
+                <span class="block text-[9px] text-white/90 truncate">Foto, Video &amp; Potret</span>
+              </div>
+            </div>
+            <svg class="w-4 h-4 text-white shrink-0 mr-1" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <button onclick="openPhoneGalleryModal()" class="liquid-glass liquid-card-press rounded-full p-2.5 flex items-center justify-between gap-2 text-left cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-9 h-9 rounded-full bg-white/20 border border-white/40 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="16" rx="3" />
+                  <circle cx="8.5" cy="9.5" r="1.5" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 20" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <span class="block text-[11px] font-extrabold text-white truncate">Galeri HP</span>
+                <span id="homeGalleryCountSub" class="block text-[9px] text-white/90 truncate">2 Media tersimpan</span>
+              </div>
+            </div>
+            <svg class="w-4 h-4 text-white shrink-0 mr-1" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </section>
+
+        <!-- Studio Telemetry & Local AI si Cards -->
+        <section class="grid grid-cols-2 gap-2.5 mb-4">
+          <div class="liquid-glass rounded-[24px] p-3.5 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-white">Studio Telemetry</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-200"></span>
+            </div>
+            <div class="flex items-end justify-between">
+              <div>
+                <span class="text-xl font-black text-white leading-none">5.000</span>
+                <span class="block text-[10px] text-white/90 mt-1">Efek Gerak Siap</span>
+              </div>
+              <div class="flex items-end gap-1 h-8">
+                <span class="w-1.5 h-3 rounded-full bg-emerald-200"></span>
+                <span class="w-1.5 h-5 rounded-full bg-sky-200"></span>
+                <span class="w-1.5 h-7 rounded-full bg-white"></span>
+                <span class="w-1.5 h-6 rounded-full bg-emerald-200"></span>
+              </div>
+            </div>
+          </div>
+
+          <div onclick="openLocalAIModal('is')" class="liquid-glass rounded-[24px] p-3.5 flex flex-col justify-between cursor-pointer liquid-card-press">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-white">Asisten AI si</span>
+              <span class="px-2 py-0.5 rounded-full bg-white/25 text-[9px] font-bold text-white">Offline</span>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold text-white leading-snug">Panduan is &amp; Restorasi -di</p>
+              <span class="block text-[10px] text-white/90 mt-1">Ketuk untuk perintah cepat</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Trending Motion Presets -->
+        <section class="mb-4">
+          <div class="flex items-center justify-between mb-2 px-1">
+            <h3 class="text-sm font-extrabold text-white tracking-tight">Trending Motion Presets</h3>
+            <button onclick="switchMainTab('template')" class="text-[11px] font-bold text-white/90 hover:text-white">Lihat Semua</button>
+          </div>
+          <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="openEditorWorkspace('Velocity Beat Shake', 'cyber')" class="liquid-glass liquid-card-press rounded-[22px] p-2.5 min-w-[146px] text-left shrink-0">
+              <div class="h-14 rounded-2xl bg-gradient-to-br from-emerald-300/60 to-sky-500/60 border border-white/40 mb-2 flex items-center justify-center">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+              <span class="block text-xs font-extrabold text-white truncate">Velocity Shake</span>
+              <span class="block text-[10px] text-white/90">9:16 • 60 FPS</span>
+            </button>
+
+            <button onclick="openEditorWorkspace('Aqua Glass Intro', 'sky')" class="liquid-glass liquid-card-press rounded-[22px] p-2.5 min-w-[146px] text-left shrink-0">
+              <div class="h-14 rounded-2xl bg-gradient-to-br from-sky-300/60 to-teal-500/60 border border-white/40 mb-2 flex items-center justify-center">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="7" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3" />
+                </svg>
+              </div>
+              <span class="block text-xs font-extrabold text-white truncate">Aqua Glass Intro</span>
+              <span class="block text-[10px] text-white/90">16:9 • Cinema</span>
+            </button>
+
+            <button onclick="openEditorWorkspace('RGB Chromatic Split', 'cyber')" class="liquid-glass liquid-card-press rounded-[22px] p-2.5 min-w-[146px] text-left shrink-0">
+              <div class="h-14 rounded-2xl bg-gradient-to-br from-teal-300/60 to-cyan-600/60 border border-white/40 mb-2 flex items-center justify-center">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <polygon points="12 2 22 20 2 20" />
+                </svg>
+              </div>
+              <span class="block text-xs font-extrabold text-white truncate">RGB Chromatic</span>
+              <span class="block text-[10px] text-white/90">1:1 • Square</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section class="mb-4">
+          <div class="flex items-center justify-between mb-2.5 px-1">
+            <div class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" />
+              </svg>
+              <h3 class="text-base font-extrabold text-white tracking-tight">Projects</h3>
+            </div>
+            <button onclick="switchMainTab('library')" class="text-xs font-semibold text-white/90 flex items-center gap-1 hover:text-white">
+              <span>See All</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+          <div id="homeProjectsList" class="space-y-3"></div>
+        </section>
+
+        <!-- AI Editing Banner -->
+        <section class="liquid-glass-strong rounded-[28px] p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-500 border border-white/70 flex items-center justify-center shrink-0 shadow-lg">
+              <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="6" y="6" width="12" height="12" rx="3" />
+                <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" stroke-linecap="round" />
+                <text x="8.3" y="14.5" fill="white" stroke="none" font-size="7.5" font-weight="800">AI</text>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 class="text-[15px] font-extrabold text-white">AI Editing</h4>
+                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/25 border border-white/50 text-white">New</span>
+              </div>
+              <p class="text-[11px] text-white/90 mt-0.5">Edit smarter with local AI engine</p>
+            </div>
+          </div>
+          <button onclick="openLocalAIModal()" class="px-4 py-2.5 rounded-full bg-white text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-transform shrink-0">
+            <span>Try Now</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+        </section>
+      </main>
+
+      <!-- VIEW 2: TEMPLATES -->
+      <section id="viewTemplate" class="view-section px-4 pt-3 pb-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-white">Motion Templates</h2>
+            <p class="text-xs text-white/90">Preset keyframe siap pakai dengan kurva halus</p>
+          </div>
+          <span class="liquid-glass px-3.5 py-1.5 rounded-full text-xs font-bold text-white">60 FPS XML</span>
+        </div>
+        <div id="templatesGrid" class="grid grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- VIEW 3: LIBRARY -->
+      <section id="viewLibrary" class="view-section px-4 pt-3 pb-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-white">Project Library</h2>
+            <p class="text-xs text-white/90">Semua proyek lokal &amp; media galeri Aligmontionmager v3.6</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="openPhoneGalleryModal()" class="liquid-glass px-3.5 py-2 rounded-full text-xs font-bold text-white flex items-center gap-1">
+              <span>Galeri HP</span>
+            </button>
+            <button onclick="openEditorWorkspace('Proyek Kustom Baru', 'new')" class="liquid-glass-strong px-3.5 py-2 rounded-full text-xs font-bold text-white flex items-center gap-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Buat</span>
+            </button>
+          </div>
+        </div>
+        <div id="libraryProjectsList" class="space-y-3"></div>
+      </section>
+
+      <!-- VIEW 4: PROFILE -->
+      <section id="viewProfile" class="view-section px-4 pt-3 pb-6">
+        <div class="liquid-glass rounded-[28px] p-5 mb-4 text-center">
+          <div id="profileLogoBadge" class="w-20 h-20 rounded-full liquid-glass-strong mx-auto flex items-center justify-center overflow-hidden mb-3">
+            <!-- Dynamic Profile Logo -->
+          </div>
+          <h2 id="profileBrandName" class="text-lg font-extrabold text-white">aligmontionmager</h2>
+          <p class="text-xs text-white/90 mt-0.5">Versi 3.6 • Motion, Camera &amp; Video Studio</p>
+
+          <div class="grid grid-cols-3 gap-2 mt-4">
+            <div class="liquid-glass rounded-2xl p-2.5">
+              <span class="block text-base font-extrabold text-white">5.000</span>
+              <span class="text-[10px] text-white/85">Fitur Edit</span>
+            </div>
+            <div class="liquid-glass rounded-2xl p-2.5">
+              <span class="block text-base font-extrabold text-white">100</span>
+              <span class="text-[10px] text-white/85">Filter Pro</span>
+            </div>
+            <div class="liquid-glass rounded-2xl p-2.5">
+              <span class="block text-base font-extrabold text-emerald-200">Lokal</span>
+              <span class="text-[10px] text-white/85">Mesin AI</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <button onclick="openSettingsModal()" class="w-full liquid-glass rounded-full px-5 py-3.5 flex items-center justify-between text-left">
+            <span class="text-sm font-bold text-white">Pengaturan Logo, Animasi Masuk &amp; Wallpaper</span>
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+          <button onclick="openLocalAIModal()" class="w-full liquid-glass rounded-full px-5 py-3.5 flex items-center justify-between text-left">
+            <span class="text-sm font-bold text-white">Konsol Asisten AI Lokal (si / is / -di)</span>
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Floating Rounded iPhone Bubble Dockbar with Sliding Pill & Drag Scrub -->
+  <nav id="mainDockbar" class="dock-wrapper-bottom transition-all duration-500">
+    <div id="dockInnerContainer" class="liquid-glass dock-bubble-shell flex items-center justify-between relative overflow-visible">
+      <div id="dockSlidingPill" class="dock-sliding-pill" aria-hidden="true"></div>
+
+      <button onclick="handleDockTabClick('home')" data-tab="home" class="dock-item flex-1 flex flex-col items-center justify-center py-2 px-3 rounded-full text-white transition-all duration-200 cursor-pointer">
+        <svg class="w-5 h-5 mb-0.5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+        </svg>
+        <span class="dock-label text-[10px] font-bold">Home</span>
+      </button>
+
+      <button onclick="handleDockTabClick('template')" data-tab="template" class="dock-item flex-1 flex flex-col items-center justify-center py-2 px-3 rounded-full text-white/75 hover:text-white transition-all duration-200 cursor-pointer">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="2.5" />
+          <rect x="14" y="3" width="7" height="7" rx="2.5" />
+          <rect x="3" y="14" width="7" height="7" rx="2.5" />
+          <rect x="14" y="14" width="7" height="7" rx="2.5" />
+        </svg>
+        <span class="dock-label text-[10px] font-semibold">Template</span>
+      </button>
+
+      <button onclick="handleDockTabClick('create')" data-tab="create" aria-label="Buat Proyek Baru" class="dock-item w-14 h-14 -my-3.5 mx-1.5 rounded-full liquid-glass-strong center-bubble-glow flex items-center justify-center active:scale-90 transition-transform shrink-0 cursor-pointer">
+        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+      </button>
+
+      <button onclick="handleDockTabClick('library')" data-tab="library" class="dock-item flex-1 flex flex-col items-center justify-center py-2 px-3 rounded-full text-white/75 hover:text-white transition-all duration-200 cursor-pointer">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+        </svg>
+        <span class="dock-label text-[10px] font-semibold">Library</span>
+      </button>
+
+      <button onclick="handleDockTabClick('profile')" data-tab="profile" class="dock-item flex-1 flex flex-col items-center justify-center py-2 px-3 rounded-full text-white/75 hover:text-white transition-all duration-200 cursor-pointer">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        </svg>
+        <span class="dock-label text-[10px] font-semibold">Profile</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Fullscreen Editor Workspace -->
+  <div id="editorWorkspace" class="workspace-shell fixed inset-0 z-50 flex flex-col bg-slate-950/95 backdrop-blur-2xl">
+    <div class="liquid-glass px-3 py-2.5 flex items-center justify-between border-b border-white/20 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <button onclick="closeEditorWorkspace()" aria-label="Kembali" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <div class="min-w-0">
+          <h3 id="editorProjectTitle" class="text-sm font-extrabold text-white leading-none truncate">Proyek Baru</h3>
+          <span id="editorStatusMeta" class="text-[10px] text-cyan-200 font-medium block truncate mt-0.5">16:9 • 60 FPS • 0 Efek Aktif</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="switchEditorDrawer('ratio')" id="headerRatioBtn" class="px-3 py-1.5 rounded-full bg-emerald-400/25 border border-emerald-300/45 text-[11px] font-extrabold text-emerald-100">
+          16:9
+        </button>
+
+        <button onclick="openCameraStudio('photo')" class="px-3 py-1.5 rounded-full bg-cyan-400/25 hover:bg-cyan-400/35 border border-cyan-300/45 text-[11px] font-extrabold text-cyan-100 flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+            <circle cx="12" cy="13" r="3" />
+          </svg>
+          <span>Kamera</span>
+        </button>
+
+        <label class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-[11px] font-bold text-white cursor-pointer flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span>Media</span>
+          <input type="file" id="mediaUploadInput" accept="image/*,video/*" class="hidden" onchange="handleMediaUpload(event)" />
+        </label>
+
+        <button onclick="exportCurrentProject()" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-500 text-slate-950 text-[11px] font-extrabold shadow-lg active:scale-95">
+          Export
+        </button>
+      </div>
+    </div>
+
+    <!-- Preview Canvas -->
+    <div class="flex-1 relative flex items-center justify-center p-3 overflow-hidden bg-gradient-to-b from-slate-900 to-slate-950">
+      <div id="canvasFrameWrapper" style="aspect-ratio: 16 / 9; width: 100%; max-width: 360px; max-height: 210px;" class="relative rounded-2xl overflow-hidden border border-white/35 shadow-2xl bg-black flex items-center justify-center transition-all duration-500">
+        <canvas id="editorCanvas" width="1280" height="720" class="w-full h-full object-contain"></canvas>
+
+        <div class="absolute top-2 left-2 flex flex-wrap gap-1 pointer-events-none">
+          <span id="hudRatioBadge" class="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/25 text-[9px] font-extrabold text-emerald-300">
+            16:9 (1280x720)
+          </span>
+          <span id="hudFilterBadge" class="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/25 text-[9px] font-bold text-cyan-200">
+            Normal Original (100%)
+          </span>
+          <span id="hudEnhanceBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-400 text-[9px] font-extrabold text-slate-950">
+            AI Jernih 4K
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transport Controls -->
+    <div class="liquid-glass px-3 py-2 flex items-center justify-between border-t border-white/15 shrink-0">
+      <div class="flex items-center gap-2">
+        <button onclick="toggleCanvasPlayback()" id="playPauseBtn" aria-label="Putar atau Jeda" class="w-9 h-9 rounded-full bg-white text-slate-950 flex items-center justify-center shadow">
+          <svg id="playIconSvg" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </button>
+        <span id="timecodeDisplay" class="text-xs font-mono font-bold text-cyan-100">00:00:00 / 00:12:00</span>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="addKeyframeAtCurrentTime()" class="px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-bold text-white flex items-center gap-1">
+          <svg class="w-3.5 h-3.5 text-emerald-300" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2L22 12L12 22L2 12L12 2Z" />
+          </svg>
+          <span>Keyframe</span>
+        </button>
+        <button onclick="resetAllEffects()" class="px-3 py-1.5 rounded-full bg-rose-500/25 border border-rose-400/40 text-[10px] font-bold text-rose-100">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Multi-Track Timeline -->
+    <div class="bg-slate-900/95 border-t border-white/15 px-3 py-2 shrink-0">
+      <div class="flex items-center gap-2 mb-1.5">
+        <span class="text-[10px] font-bold text-slate-400">TIMELINE</span>
+        <input type="range" id="timelineScrubber" min="0" max="100" value="25" class="flex-1" oninput="scrubTimeline(this.value)" />
+      </div>
+
+      <div class="space-y-1 max-h-20 overflow-y-auto pr-1">
+        <div class="h-6 rounded-full bg-gradient-to-r from-emerald-500/40 to-teal-500/40 border border-emerald-300/40 px-3 flex items-center justify-between">
+          <span class="text-[10px] font-bold text-white truncate">Layer 1 • Visual Utama (<span id="timelineRatioTag">16:9</span>)</span>
+          <span id="keyframeCountTag" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/40 text-emerald-200">3 Keyframes</span>
+        </div>
+        <div class="h-6 rounded-full bg-gradient-to-r from-sky-500/40 to-indigo-500/40 border border-sky-300/40 px-3 flex items-center justify-between">
+          <span id="timelineFxSummary" class="text-[10px] font-bold text-white truncate">Layer 2 • Efek &amp; Color Grading (0 Aktif)</span>
+          <span class="text-[9px] font-bold text-sky-200">60 FPS</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Editor Drawer -->
+    <div class="liquid-glass-deep border-t border-white/25 p-3 shrink-0">
+      <div class="grid grid-cols-5 gap-1 mb-2.5">
+        <button onclick="switchEditorDrawer('ratio')" id="tabBtnRatio" class="py-2 rounded-full bg-white/15 text-white text-[10px] font-bold transition-all">Rasio</button>
+        <button onclick="switchEditorDrawer('features')" id="tabBtnFeatures" class="py-2 rounded-full bg-white text-slate-950 text-[10px] font-extrabold transition-all">5.000 Fitur</button>
+        <button onclick="switchEditorDrawer('filters')" id="tabBtnFilters" class="py-2 rounded-full bg-white/15 text-white text-[10px] font-bold transition-all">100 Filter</button>
+        <button onclick="switchEditorDrawer('transform')" id="tabBtnTransform" class="py-2 rounded-full bg-white/15 text-white text-[10px] font-bold transition-all">Transform</button>
+        <button onclick="switchEditorDrawer('layers')" id="tabBtnLayers" class="py-2 rounded-full bg-white/15 text-white text-[10px] font-bold transition-all">Teks &amp; AI</button>
+      </div>
+
+      <div id="drawerRatio" class="hidden drawer-panel space-y-2.5 max-h-40 overflow-y-auto pr-1">
+        <div class="grid grid-cols-3 gap-1.5">
+          <button onclick="setEditorAspectRatio('16:9', 1280, 720, 'YouTube Landscape')" data-ratio-opt="16:9" class="ratio-opt-btn p-2 rounded-2xl bg-white text-slate-950 text-left border border-white">
+            <span class="block text-xs font-black">16:9</span>
+            <span class="block text-[9px] opacity-80">YouTube • 1280x720</span>
+          </button>
+          <button onclick="setEditorAspectRatio('9:16', 720, 1280, 'TikTok / Reels')" data-ratio-opt="9:16" class="ratio-opt-btn p-2 rounded-2xl bg-white/15 text-white text-left border border-white/20">
+            <span class="block text-xs font-black">9:16</span>
+            <span class="block text-[9px] text-cyan-100">TikTok / Shorts</span>
+          </button>
+          <button onclick="setEditorAspectRatio('1:1', 1080, 1080, 'Instagram Square')" data-ratio-opt="1:1" class="ratio-opt-btn p-2 rounded-2xl bg-white/15 text-white text-left border border-white/20">
+            <span class="block text-xs font-black">1:1</span>
+            <span class="block text-[9px] text-cyan-100">Square • 1080x1080</span>
+          </button>
+          <button onclick="setEditorAspectRatio('4:5', 864, 1080, 'Portrait Feed')" data-ratio-opt="4:5" class="ratio-opt-btn p-2 rounded-2xl bg-white/15 text-white text-left border border-white/20">
+            <span class="block text-xs font-black">4:5</span>
+            <span class="block text-[9px] text-cyan-100">Feed Portrait</span>
+          </button>
+          <button onclick="setEditorAspectRatio('4:3', 1024, 768, 'Classic TV')" data-ratio-opt="4:3" class="ratio-opt-btn p-2 rounded-2xl bg-white/15 text-white text-left border border-white/20">
+            <span class="block text-xs font-black">4:3</span>
+            <span class="block text-[9px] text-cyan-100">Klasik • 1024x768</span>
+          </button>
+          <button onclick="setEditorAspectRatio('21:9', 1680, 720, 'Cinema Ultrawide')" data-ratio-opt="21:9" class="ratio-opt-btn p-2 rounded-2xl bg-white/15 text-white text-left border border-white/20">
+            <span class="block text-xs font-black">21:9</span>
+            <span class="block text-[9px] text-cyan-100">Cinema Ultrawide</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <span class="text-[10px] font-bold text-cyan-100 shrink-0">Kustom:</span>
+          <input type="number" id="customRatioW" value="1080" min="240" max="3840" class="w-20 bg-white/15 border border-white/25 rounded-full px-2 py-1 text-xs text-white text-center" />
+          <span class="text-xs font-bold text-white">x</span>
+          <input type="number" id="customRatioH" value="1350" min="240" max="3840" class="w-20 bg-white/15 border border-white/25 rounded-full px-2 py-1 text-xs text-white text-center" />
+          <button onclick="applyCustomAspectRatio()" class="px-3.5 py-1 rounded-full bg-emerald-400 text-slate-950 text-[11px] font-extrabold shrink-0">
+            Terapkan
+          </button>
+        </div>
+      </div>
+
+      <div id="drawerFeatures" class="block drawer-panel">
+        <div class="flex items-center gap-2 mb-2">
+          <input type="text" id="featureSearchInput" placeholder="Cari dari 5.000 fitur (Shake, Glow, Warp, RGB, Tilt)..." oninput="filterFeaturesList()" class="flex-1 bg-white/15 border border-white/25 rounded-full px-3.5 py-1.5 text-xs text-white placeholder-cyan-100/60 focus:outline-none focus:border-cyan-300" />
+          <select id="featureCategorySelect" onchange="filterFeaturesList()" class="bg-slate-800 border border-white/25 rounded-full px-3 py-1.5 text-[11px] font-semibold text-white focus:outline-none">
+            <option value="ALL">Semua (5.000)</option>
+          </select>
+        </div>
+        <div id="featuresVirtualGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-36 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div id="drawerFilters" class="hidden drawer-panel">
+        <div class="flex items-center justify-between gap-3 mb-2">
+          <span class="text-[11px] font-bold text-cyan-100 shrink-0">Intensitas Filter: <b id="filterIntensityVal">100%</b></span>
+          <input type="range" id="filterIntensitySlider" min="0" max="150" value="100" class="flex-1" oninput="updateFilterIntensity(this.value)" />
+        </div>
+        <div id="filtersGridContainer" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-36 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div id="drawerTransform" class="hidden drawer-panel space-y-2 max-h-36 overflow-y-auto pr-1">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-[11px] font-bold text-white w-24">Zoom / Skala</span>
+          <input type="range" id="sliderScale" min="40" max="200" value="100" class="flex-1" oninput="updateTransformProp('scale', this.value)" />
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-[11px] font-bold text-white w-24">Rotasi Sudut</span>
+          <input type="range" id="sliderRotation" min="-180" max="180" value="0" class="flex-1" oninput="updateTransformProp('rotation', this.value)" />
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-[11px] font-bold text-white w-24">Ketajaman AI</span>
+          <input type="range" id="sliderSharpen" min="0" max="100" value="0" class="flex-1" oninput="updateTransformProp('sharpen', this.value)" />
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-[11px] font-bold text-white w-24">Kurva Easing</span>
+          <select id="easingSelect" onchange="updateEasingCurve(this.value)" class="flex-1 bg-slate-800 border border-white/25 rounded-full px-3 py-1 text-xs text-white">
+            <option value="smooth">Cubic Bezier Smooth (Alight Pro)</option>
+            <option value="bounce">Elastic Overshoot Bounce</option>
+            <option value="linear">Linear Constant Speed</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="drawerLayers" class="hidden drawer-panel space-y-2 max-h-36 overflow-y-auto pr-1">
+        <div class="flex items-center gap-2">
+          <input type="text" id="canvasCustomTextInput" value="ALIGMONTIONMAGER 3.6" oninput="updateCanvasOverlayText(this.value)" placeholder="Ketik teks pada video..." class="flex-1 bg-white/15 border border-white/25 rounded-full px-3.5 py-1.5 text-xs text-white focus:outline-none" />
+          <button onclick="toggleVectorBadgeLayer()" id="toggleBadgeLayerBtn" class="px-3 py-1.5 rounded-full bg-cyan-400/30 border border-cyan-300/50 text-[11px] font-extrabold text-white shrink-0">
+            HUD Teks: ON
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="openLocalAIModal('-di')" class="py-2 px-3 rounded-full bg-emerald-400/25 border border-emerald-300/50 text-xs font-extrabold text-emerald-100">
+            AI Lokal -di (Jernihkan 4K)
+          </button>
+          <button onclick="openLocalAIModal('is')" class="py-2 px-3 rounded-full bg-white/15 border border-white/30 text-xs font-extrabold text-white">
+            AI Lokal is (Panduan Edit)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Pro Camera Studio -->
+  <div id="cameraStudioModal" class="camera-shell fixed inset-0 z-[70] flex flex-col bg-black text-white select-none">
+    <div class="bg-black px-3 pt-3 pb-2 shrink-0 z-10 border-b border-white/10">
+      <div class="flex items-center justify-between mb-2">
+        <button onclick="closeCameraStudio()" aria-label="Tutup Kamera" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white flex items-center gap-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Kembali</span>
+        </button>
+
+        <span id="cameraSourceBadge" class="text-[10px] font-bold text-cyan-300 tracking-wide">Kamera Pro • Siap</span>
+
+        <span id="cameraActiveRatioPill" class="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold text-amber-300">3:4</span>
+      </div>
+
+      <div class="grid grid-cols-6 gap-1.5 items-center justify-items-center py-1">
+        <button id="camFlashToggleBtn" onclick="toggleCameraFlash()" aria-label="Flash Kamera" class="w-10 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center justify-center text-white transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+          </svg>
+          <span id="camFlashStateText" class="text-[8px] font-extrabold leading-none mt-0.5">OFF</span>
+        </button>
+
+        <button id="camFocusToggleBtn" onclick="toggleCameraFocusMode()" aria-label="Mode Fokus AI" class="w-10 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center justify-center text-white transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3" />
+            <circle cx="12" cy="12" r="7.5" stroke-dasharray="3 2" />
+          </svg>
+          <span id="camFocusStateText" class="text-[8px] font-extrabold leading-none mt-0.5">AF</span>
+        </button>
+
+        <button id="camHdrToggleBtn" onclick="toggleCameraHDR()" aria-label="Mode HDR" class="w-10 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center justify-center px-1 text-white transition-all">
+          <span class="text-[9px] font-black tracking-tight border border-current rounded px-1 leading-tight">HDR</span>
+          <span id="camHdrStateText" class="text-[8px] font-bold leading-none mt-0.5 opacity-75">OFF</span>
+        </button>
+
+        <button id="camRatioCycleBtn" onclick="cycleCameraAspectRatio()" aria-label="Rasio Kamera" class="w-11 h-9 rounded-xl bg-white/15 border border-white/30 hover:bg-white/25 flex flex-col items-center justify-center text-amber-300 transition-all">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3" />
+          </svg>
+          <span id="camRatioBtnLabel" class="text-[9px] font-black leading-none mt-0.5">3:4</span>
+        </button>
+
+        <button id="camColorLensBtn" onclick="cycleCameraColorLens()" aria-label="Filter Warna Lensa" class="w-10 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center justify-center text-white transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <circle cx="12" cy="9" r="4" />
+            <circle cx="9.2" cy="14" r="4" />
+            <circle cx="14.8" cy="14" r="4" />
+          </svg>
+          <span id="camLensShortLabel" class="text-[8px] font-bold leading-none mt-0.5 truncate max-w-full">STD</span>
+        </button>
+
+        <button id="camLutToggleBtn" onclick="cycleCameraLUT()" aria-label="Profil LUT" class="w-10 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center justify-center text-white transition-all">
+          <span class="text-[9px] font-black border border-current rounded px-1 leading-tight">LUT</span>
+          <span id="camLutShortLabel" class="text-[8px] font-bold leading-none mt-0.5 truncate max-w-full">NONE</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-1 relative flex items-center justify-center bg-black overflow-hidden px-2 py-1">
+      <div id="cameraViewfinderFrame" style="aspect-ratio: 3 / 4; max-height: 100%; max-width: 100%;" class="relative w-full h-full max-w-[420px] overflow-hidden bg-slate-900 flex items-center justify-center transition-all duration-300">
+        <video id="cameraLiveVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+        <canvas id="cameraSimCanvas" width="900" height="1200" class="w-full h-full object-cover hidden"></canvas>
+
+        <div id="cameraGridOverlay" class="absolute inset-0 pointer-events-none z-10">
+          <div class="viewfinder-grid-line-v1"></div>
+          <div class="viewfinder-grid-line-v2"></div>
+          <div class="viewfinder-grid-line-h1"></div>
+          <div class="viewfinder-grid-line-h2"></div>
+        </div>
+
+        <div id="cameraFlashPulseOverlay" class="fixed inset-0 bg-white opacity-0 pointer-events-none z-[80] transition-opacity duration-150"></div>
+
+        <div id="cameraRecordingHud" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1 rounded-full bg-rose-600/90 border border-white/40 flex items-center gap-2 shadow-lg">
+          <span class="w-2.5 h-2.5 rounded-full bg-white rec-dot-pulse"></span>
+          <span id="cameraRecTimerText" class="text-xs font-mono font-extrabold text-white">REC 00:00</span>
+        </div>
+
+        <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/55 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15">
+          <button onclick="setCameraZoom(1)" data-zoom="1" class="cam-zoom-pill w-8 h-8 rounded-full bg-black/80 border border-amber-400 text-amber-300 text-[11px] font-black flex items-center justify-center transition-all">1x</button>
+          <button onclick="setCameraZoom(2)" data-zoom="2" class="cam-zoom-pill w-8 h-8 rounded-full bg-black/50 text-white/90 text-[11px] font-bold flex items-center justify-center transition-all">2</button>
+          <button onclick="setCameraZoom(3)" data-zoom="3" class="cam-zoom-pill w-8 h-8 rounded-full bg-black/50 text-white/90 text-[11px] font-bold flex items-center justify-center transition-all">3</button>
+          <button onclick="setCameraZoom(5)" data-zoom="5" class="cam-zoom-pill w-8 h-8 rounded-full bg-black/50 text-white/90 text-[11px] font-bold flex items-center justify-center transition-all">5</button>
+        </div>
+      </div>
+
+      <div id="cameraCapturePreviewBox" class="hidden absolute inset-2 z-30 flex flex-col items-center justify-center rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-white/30 p-4">
+        <img id="capturedPhotoPreviewImg" src="" alt="Hasil Foto Kamera" class="max-h-[58%] max-w-full rounded-2xl object-contain shadow-2xl hidden" />
+        <video id="capturedVideoPreviewEl" controls playsinline class="max-h-[58%] max-w-full rounded-2xl object-contain shadow-2xl hidden"></video>
+
+        <div class="mt-3 text-center">
+          <span id="capturedMediaMetaText" class="block text-xs font-bold text-cyan-200">Media siap diproses</span>
+        </div>
+
+        <div class="mt-4 w-full max-w-md grid grid-cols-2 gap-2.5">
+          <button onclick="saveCapturedMediaToPhoneGallery()" class="py-3 px-3 rounded-full liquid-glass border border-white/45 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition-transform">
+            <svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Simpan ke Galeri HP</span>
+          </button>
+
+          <button onclick="sendCapturedMediaToEditor()" class="py-3 px-3 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-500 text-slate-950 text-xs font-black flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition-transform">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            <span>Langsung Edit di APK</span>
+          </button>
+        </div>
+
+        <button onclick="retakeCameraMedia()" class="mt-3 text-[11px] font-bold text-cyan-200 underline underline-offset-4">
+          Ambil Ulang Kamera
+        </button>
+      </div>
+    </div>
+
+    <div id="cameraBottomControls" class="bg-black px-4 pt-2 pb-4 border-t border-white/10 shrink-0 space-y-3">
+      <div class="flex items-center justify-between px-3">
+        <button onclick="closeCameraStudio(); openPhoneGalleryModal();" aria-label="Buka Galeri" class="w-12 h-12 rounded-full overflow-hidden border-2 border-white/40 bg-slate-800 flex items-center justify-center shrink-0 active:scale-95 transition-transform">
+          <img id="cameraGalleryThumbImg" src="https://placehold.co/96x96/0d9488/ffffff?text=GAL" alt="Thumbnail Galeri" class="w-full h-full object-cover" />
+        </button>
+
+        <button id="cameraShutterBtn" onclick="triggerCameraShutter()" aria-label="Tombol Shutter Kamera" class="w-20 h-20 p-1.5 rounded-full border-4 border-white/85 flex items-center justify-center active:scale-90 transition-transform cursor-pointer">
+          <span id="shutterInnerCore" class="w-14 h-14 rounded-full bg-white block transition-all duration-200"></span>
+        </button>
+
+        <button onclick="toggleCameraGridOverlay()" aria-label="Grid dan Opsi Kamera" class="w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-white shrink-0 active:scale-95 transition-transform">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <circle cx="6" cy="8" r="1.7" />
+            <circle cx="12" cy="8" r="1.7" />
+            <circle cx="18" cy="8" r="1.7" />
+            <circle cx="6" cy="15" r="1.7" />
+            <circle cx="12" cy="15" r="1.7" />
+            <circle cx="18" cy="15" r="1.7" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div class="w-10 shrink-0"></div>
+
+        <div id="cameraModePillBar" class="flex-1 max-w-[270px] mx-auto bg-white/10 rounded-full p-1 flex items-center justify-between overflow-x-auto no-scrollbar">
+          <button onclick="setCameraCaptureMode('video')" data-cam-mode="video" class="cam-mode-pill px-4 py-1.5 rounded-full text-[11px] font-extrabold tracking-wide text-white/80 hover:text-white transition-all shrink-0">
+            VIDEO
+          </button>
+          <button onclick="setCameraCaptureMode('photo')" data-cam-mode="photo" class="cam-mode-pill px-4 py-1.5 rounded-full text-[11px] font-black tracking-wide bg-white/25 text-amber-300 shadow transition-all shrink-0">
+            FOTO
+          </button>
+          <button onclick="setCameraCaptureMode('portrait')" data-cam-mode="portrait" class="cam-mode-pill px-4 py-1.5 rounded-full text-[11px] font-extrabold tracking-wide text-white/80 hover:text-white transition-all shrink-0">
+            POTRET
+          </button>
+        </div>
+
+        <button onclick="switchCameraFacing()" aria-label="Ganti Kamera Depan atau Belakang" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white shrink-0 active:scale-95 transition-transform">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Galeri HP & Media Studio -->
+  <div id="phoneGalleryModal" class="fixed inset-0 z-[70] hidden items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-md p-3">
+    <div class="liquid-glass-deep w-full max-w-lg rounded-[30px] p-4 flex flex-col max-h-[88vh] border border-white/40 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/20">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Galeri HP &amp; Media Studio</h3>
+          <p class="text-[11px] text-cyan-200">Pilih foto atau video dari perangkat atau hasil kamera untuk diedit</p>
+        </div>
+        <button onclick="closePhoneGalleryModal()" aria-label="Tutup Galeri" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 mb-3">
+        <label class="flex-1 py-2.5 px-3.5 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-500 text-slate-950 text-xs font-black flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-transform">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Impor Foto / Video dari HP</span>
+          <input type="file" id="phoneGalleryFileInput" accept="image/*,video/*" multiple class="hidden" onchange="handlePhoneGalleryImport(event)" />
+        </label>
+
+        <button onclick="closePhoneGalleryModal(); openCameraStudio('photo');" class="py-2.5 px-3.5 rounded-full liquid-glass border border-white/40 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0">
+          <svg class="w-4 h-4 text-cyan-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+            <circle cx="12" cy="13" r="3" />
+          </svg>
+          <span>Kamera</span>
+        </button>
+      </div>
+
+      <div id="phoneGalleryGrid" class="flex-1 overflow-y-auto grid grid-cols-2 gap-2.5 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Local AI Assistant ('si' / 'is' / '-di') -->
+  <div id="localAIModal" class="fixed inset-0 z-[60] hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-md p-3">
+    <div class="liquid-glass-deep w-full max-w-lg rounded-[30px] p-4 flex flex-col max-h-[86vh] border border-white/40 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-white/20">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center font-black text-slate-950 text-sm">
+            si
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Asisten AI Lokal (Mesin si v3.6)</h3>
+            <p class="text-[10px] text-cyan-200">Offline Neural Engine • Ketik perintah <b class="text-white">is</b> atau <b class="text-white">-di</b></p>
+          </div>
+        </div>
+        <button onclick="closeLocalAIModal()" aria-label="Tutup AI" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5 py-2.5 border-b border-white/15">
+        <button onclick="executeLocalAICommand('is')" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-[11px] font-bold text-white">
+          is (Cara Mengedit)
+        </button>
+        <button onclick="executeLocalAICommand('-di')" class="px-3 py-1 rounded-full bg-emerald-400/25 hover:bg-emerald-400/40 border border-emerald-300/50 text-[11px] font-bold text-emerald-100">
+          -di (Jernihkan Foto &amp; Video)
+        </button>
+        <button onclick="executeLocalAICommand('is rasio')" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-[11px] font-bold text-white">
+          is rasio
+        </button>
+        <button onclick="executeLocalAICommand('-di 4k')" class="px-3 py-1 rounded-full bg-cyan-400/25 hover:bg-cyan-400/40 border border-cyan-300/50 text-[11px] font-bold text-cyan-100">
+          -di 4k (Restorasi Detail)
+        </button>
+      </div>
+
+      <div id="aiChatMessages" class="flex-1 overflow-y-auto py-3 space-y-2.5 pr-1 text-xs"></div>
+
+      <form onsubmit="handleAIChatSubmit(event)" class="pt-2 border-t border-white/20 flex items-center gap-2">
+        <input type="text" id="aiCommandInput" placeholder="Ketik 'is' untuk panduan edit atau '-di' untuk menjernihkan..." class="flex-1 bg-white/15 border border-white/30 rounded-full px-3.5 py-2.5 text-xs text-white placeholder-cyan-100/60 focus:outline-none focus:border-cyan-300" />
+        <button type="submit" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-500 text-slate-950 font-extrabold text-xs shrink-0 active:scale-95">
+          Kirim
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Pengaturan (Settings) -->
+  <div id="settingsModal" class="fixed inset-0 z-[60] hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-md p-3">
+    <div class="liquid-glass-deep w-full max-w-lg rounded-[30px] p-5 max-h-[88vh] overflow-y-auto border border-white/40 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/20">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Pengaturan Aligmontionmager</h3>
+          <p class="text-[11px] text-cyan-200">Ubah logo, animasi &amp; teks masuk, wallpaper sendiri, dan tata letak</p>
+        </div>
+        <button onclick="closeSettingsModal()" aria-label="Tutup Pengaturan" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- 1. Ubah Animasi & Teks Awal Masuk -->
+        <div class="liquid-glass rounded-[22px] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-white">Ubah Animasi &amp; Teks Awal Masuk</h4>
+              <p class="text-[11px] text-cyan-100">Kustomisasi judul, subjudul, gaya gerak &amp; durasi splash</p>
+            </div>
+            <button onclick="replayEntrySplashAnimation()" class="px-3 py-1.5 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-500 text-slate-950 text-[11px] font-black active:scale-95 transition-transform shrink-0 cursor-pointer">
+              Putar Ulang
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <div>
+              <label class="block text-[10px] font-bold text-cyan-200 mb-1">Judul Awal Masuk</label>
+              <input type="text" id="splashTitleInput" value="aligmontionmager" oninput="updateSplashCustomization()" class="w-full bg-white/15 border border-white/30 rounded-full px-3.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-cyan-300" />
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold text-cyan-200 mb-1">Subjudul Awal Masuk</label>
+              <input type="text" id="splashSubtitleInput" value="v3.6 • MOTION, CAMERA &amp; VIDEO STUDIO" oninput="updateSplashCustomization()" class="w-full bg-white/15 border border-white/30 rounded-full px-3.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-300" />
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-[10px] font-bold text-cyan-200 mb-1.5">Gaya Animasi Masuk</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="setSplashAnimStyle('spring')" data-splash-style="spring" class="splash-style-btn py-2 px-2 rounded-2xl bg-white text-slate-950 text-[10px] font-black text-center transition-all">
+                Spring Scale &amp; Glow
+              </button>
+              <button onclick="setSplashAnimStyle('wave')" data-splash-style="wave" class="splash-style-btn py-2 px-2 rounded-2xl bg-white/15 text-white text-[10px] font-bold text-center transition-all">
+                Slide Up Wave
+              </button>
+              <button onclick="setSplashAnimStyle('pop')" data-splash-style="pop" class="splash-style-btn py-2 px-2 rounded-2xl bg-white/15 text-white text-[10px] font-bold text-center transition-all">
+                Pulse Pop
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-[10px] font-bold text-cyan-200 mb-1.5">Durasi Animasi Masuk</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="setSplashDuration(1600)" data-splash-dur="1600" class="splash-dur-btn py-1.5 px-2 rounded-full bg-white/15 text-white text-[10px] font-bold transition-all">
+                Cepat (1.6s)
+              </button>
+              <button onclick="setSplashDuration(2400)" data-splash-dur="2400" class="splash-dur-btn py-1.5 px-2 rounded-full bg-white text-slate-950 text-[10px] font-black transition-all">
+                Normal (2.4s)
+              </button>
+              <button onclick="setSplashDuration(3400)" data-splash-dur="3400" class="splash-dur-btn py-1.5 px-2 rounded-full bg-white/15 text-white text-[10px] font-bold transition-all">
+                Lambat (3.4s)
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[11px] font-bold text-white">Aktifkan Animasi Saat Buka Aplikasi</span>
+            <button id="toggleSplashEnabledBtn" onclick="toggleSplashEnabled()" aria-label="Toggle Animasi Awal Masuk" class="w-12 h-7 rounded-full bg-emerald-400 p-1 transition-all flex items-center justify-end shrink-0">
+              <span class="w-5 h-5 rounded-full bg-white shadow block"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Ubah Logo Aplikasi -->
+        <div class="liquid-glass rounded-[22px] p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h4 class="text-sm font-bold text-white">Ubah Logo Aplikasi</h4>
+              <p class="text-[11px] text-cyan-100">Pilih logo bawaan, badge teks, atau unggah gambar logo</p>
+            </div>
+            <label class="px-3 py-1.5 rounded-full bg-white text-slate-950 text-[11px] font-extrabold cursor-pointer active:scale-95 transition-transform shrink-0">
+              <span>Unggah Logo</span>
+              <input type="file" id="customLogoUploadInput" accept="image/*" class="hidden" onchange="handleCustomLogoUpload(event)" />
+            </label>
+          </div>
+
+          <div class="mt-2.5 flex items-center gap-2">
+            <span class="text-[10px] font-bold text-cyan-200 shrink-0">Teks Badge Logo:</span>
+            <input type="text" id="customLogoBadgeTextInput" value="AM" maxlength="4" oninput="updateCustomLogoBadgeText(this.value)" class="w-20 bg-white/15 border border-white/25 rounded-full px-3 py-1 text-xs font-extrabold text-white text-center uppercase focus:outline-none" />
+            <span class="text-[10px] text-cyan-100/80 truncate">Dipakai di preset Badge &amp; splash</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2 mt-3">
+            <button onclick="selectPresetAppLogo('aqua_a')" data-logo-preset="aqua_a" class="logo-preset-btn p-2 rounded-2xl bg-white/25 border border-white flex flex-col items-center gap-1 transition-all">
+              <div class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-300 to-sky-500 flex items-center justify-center">
+                <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 3L4 20h4.2l1.6-4h4.4l1.6 4H20L12 3zm-.3 9.2l1.2-3.1 1.2 3.1h-2.4z" />
+                </svg>
+              </div>
+              <span class="text-[9px] font-extrabold text-white">Aqua A</span>
+            </button>
+
+            <button onclick="selectPresetAppLogo('prism_ring')" data-logo-preset="prism_ring" class="logo-preset-btn p-2 rounded-2xl bg-white/10 border border-white/20 flex flex-col items-center gap-1 transition-all">
+              <div class="w-9 h-9 rounded-full bg-gradient-to-br from-cyan-400 to-indigo-600 flex items-center justify-center">
+                <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                  <circle cx="12" cy="12" r="7" />
+                  <polygon points="10 8.5 16 12 10 15.5" fill="currentColor" stroke="none" />
+                </svg>
+              </div>
+              <span class="text-[9px] font-bold text-cyan-100">Prism Play</span>
+            </button>
+
+            <button onclick="selectPresetAppLogo('motion_wave')" data-logo-preset="motion_wave" class="logo-preset-btn p-2 rounded-2xl bg-white/10 border border-white/20 flex flex-col items-center gap-1 transition-all">
+              <div class="w-9 h-9 rounded-full bg-gradient-to-br from-teal-300 to-emerald-600 flex items-center justify-center">
+                <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                  <path d="M3 12c2.5-5 5-5 7.5 0s5 5 7.5 0c1-.8 2-1.5 3-2" />
+                  <path d="M3 17c2.5-4 5-4 7.5 0s5 4 7.5 0" opacity="0.7" />
+                </svg>
+              </div>
+              <span class="text-[9px] font-bold text-cyan-100">Wave FX</span>
+            </button>
+
+            <button onclick="selectPresetAppLogo('studio_m')" data-logo-preset="studio_m" class="logo-preset-btn p-2 rounded-2xl bg-white/10 border border-white/20 flex flex-col items-center gap-1 transition-all">
+              <div class="w-9 h-9 rounded-full bg-gradient-to-br from-sky-300 to-blue-700 flex items-center justify-center">
+                <span id="presetBadgePreviewText" class="text-xs font-black text-white tracking-tighter">AM</span>
+              </div>
+              <span class="text-[9px] font-bold text-cyan-100">Badge Teks</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Ubah UI Aplikasi dengan Wallpaper Sendiri -->
+        <div class="liquid-glass rounded-[22px] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-white">Ubah UI Aplikasi dengan Wallpaper Sendiri</h4>
+              <p id="wallpaperStatusDesc" class="text-[11px] text-cyan-100">Default: Gradien Liquid Glass Cerah</p>
+            </div>
+            <label class="px-3 py-1.5 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-500 text-slate-950 text-[11px] font-black cursor-pointer active:scale-95 transition-transform shrink-0">
+              <span>Pilih Foto</span>
+              <input type="file" id="customWallpaperUploadInput" accept="image/*" class="hidden" onchange="handleCustomWallpaperUpload(event)" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="applyPresetWallpaper('aurora')" class="p-2 rounded-2xl bg-gradient-to-br from-emerald-400/50 via-teal-500/50 to-sky-600/50 border border-white/30 text-left">
+              <span class="block text-[10px] font-extrabold text-white">Aurora Aqua</span>
+              <span class="block text-[8px] text-cyan-100">Preset Wallpaper</span>
+            </button>
+
+            <button onclick="applyPresetWallpaper('sunset')" class="p-2 rounded-2xl bg-gradient-to-br from-amber-400/50 via-rose-500/50 to-indigo-700/50 border border-white/30 text-left">
+              <span class="block text-[10px] font-extrabold text-white">Horizon Glow</span>
+              <span class="block text-[8px] text-cyan-100">Preset Wallpaper</span>
+            </button>
+
+            <button onclick="resetWallpaperToDefault()" class="p-2 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-left">
+              <span class="block text-[10px] font-extrabold text-rose-200">Reset Default</span>
+              <span class="block text-[8px] text-cyan-100">Bawaan UI</span>
+            </button>
+          </div>
+
+          <div class="pt-1 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-white">Lapisan Gelap Wallpaper (Overlay): <b id="wallpaperOverlayVal">25%</b></span>
+            </div>
+            <input type="range" id="wallpaperOverlaySlider" min="0" max="75" value="25" class="w-full" oninput="updateWallpaperOverlay(this.value)" />
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] font-bold text-white">Kekuatan Kaca UI (Liquid Glass)</span>
+              <button id="toggleWallpaperGlassBtn" onclick="toggleLiquidGlassUI()" class="px-3 py-1 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-black">
+                Kaca Aktif
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="liquid-glass rounded-[22px] p-4 flex items-center justify-between gap-3">
+          <div>
+            <h4 class="text-sm font-bold text-white">Tampilan UI Liquid Glass</h4>
+            <p id="uiModeDesc" class="text-[11px] text-cyan-100 mt-0.5">Aktif: Kaca transparan cerah ala iPhone dengan kilau tepi</p>
+          </div>
+          <button id="toggleLiquidGlassBtn" onclick="toggleLiquidGlassUI()" aria-label="Toggle Liquid Glass" class="w-14 h-8 rounded-full bg-emerald-400 p-1 transition-all flex items-center justify-end shrink-0">
+            <span class="w-6 h-6 rounded-full bg-white shadow-md block"></span>
+          </button>
+        </div>
+
+        <div class="liquid-glass rounded-[22px] p-4">
+          <h4 class="text-sm font-bold text-white mb-1">Ubah Tata Letak Dockbar</h4>
+          <p class="text-[11px] text-cyan-100 mb-3">Pilih posisi bilah navigasi gelembung melayang dan geser kapsul aktif</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="setDockbarLayout('bottom')" data-dock-opt="bottom" class="dock-opt-btn py-2.5 px-3 rounded-full bg-white text-slate-950 text-xs font-extrabold text-left">
+              Bawah Melayang (iPhone)
+            </button>
+            <button onclick="setDockbarLayout('compact')" data-dock-opt="compact" class="dock-opt-btn py-2.5 px-3 rounded-full bg-white/15 text-white text-xs font-bold text-left">
+              Bawah Kompak Minimalis
+            </button>
+            <button onclick="setDockbarLayout('top')" data-dock-opt="top" class="dock-opt-btn py-2.5 px-3 rounded-full bg-white/15 text-white text-xs font-bold text-left">
+              Atas Melayang (Top Bar)
+            </button>
+            <button onclick="setDockbarLayout('side')" data-dock-opt="side" class="dock-opt-btn py-2.5 px-3 rounded-full bg-white/15 text-white text-xs font-bold text-left">
+              Samping Kanan (Sidebar)
+            </button>
+          </div>
+        </div>
+
+        <div class="liquid-glass rounded-[22px] p-4 flex items-center justify-between gap-3">
+          <div>
+            <h4 class="text-sm font-bold text-white">Maskot Karakter Home Screen</h4>
+            <p class="text-[11px] text-cyan-100 mt-0.5">Tampilkan ilustrasi maskot vektor di layar utama</p>
+          </div>
+          <button id="toggleMascotBtn" onclick="toggleHeroMascot()" aria-label="Toggle Maskot" class="w-14 h-8 rounded-full bg-emerald-400 p-1 transition-all flex items-center justify-end shrink-0">
+            <span class="w-6 h-6 rounded-full bg-white shadow-md block"></span>
+          </button>
+        </div>
+
+        <div class="liquid-glass rounded-[22px] p-4 flex items-center justify-between gap-3">
+          <div>
+            <h4 class="text-sm font-bold text-white">Hapus Cache Render &amp; Preview</h4>
+            <p id="cacheSizeText" class="text-[11px] text-cyan-100 mt-0.5">Ukuran cache sementara: 248.6 MB</p>
+          </div>
+          <button onclick="clearAppCache()" class="px-4 py-2 rounded-full bg-rose-500/80 hover:bg-rose-500 text-white text-xs font-extrabold active:scale-95 transition-all shrink-0">
+            Hapus Cache
+          </button>
+        </div>
+
+        <div class="liquid-glass rounded-[22px] p-4 flex items-center justify-between">
+          <div>
+            <span class="block text-xs font-bold text-cyan-100">Informasi Perangkat Lunak</span>
+            <span id="settingsAppTitleInfo" class="block text-sm font-extrabold text-white mt-0.5">aligmontionmager</span>
+          </div>
+          <div class="text-right">
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-400/25 border border-emerald-300/50 text-xs font-extrabold text-emerald-200">
+              Versi 3.6
+            </span>
+            <span class="block text-[10px] text-cyan-100/80 mt-1">Build 3600 • 5.000 FX</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Notifications -->
+  <div id="notificationsModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+    <div class="liquid-glass-deep w-full max-w-md rounded-[28px] p-5 border border-white/40">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/20">
+        <h3 class="text-base font-extrabold text-white">Pembaruan Sistem v3.6</h3>
+        <button onclick="closeNotificationsModal()" aria-label="Tutup Notifikasi" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <div class="liquid-glass rounded-2xl p-3">
+          <p class="font-bold text-white">Aligmontionmager Versi 3.6 Aktif</p>
+          <p class="text-cyan-100 mt-1">Dilengkapi animasi masuk aligmontionmager yang dapat diubah, kamera pro (Flash, AF, HDR, 3:4, Filter Lensa, LUT, Grid, Zoom 1x/2/3/5, VIDEO/FOTO/POTRET), ubah logo &amp; wallpaper sendiri, dockbar geser liquid glass, 5.000 efek gerak, 100 filter, serta AI lokal perintah is dan -di.</p>
+        </div>
+        <div class="liquid-glass rounded-2xl p-3">
+          <p class="font-bold text-emerald-200">Mesin Restorasi -di Siap Digunakan</p>
+          <p class="text-cyan-100 mt-1">Buka menu AI Editing untuk menjernihkan ketajaman foto dan video secara otomatis tanpa koneksi internet.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const appState = {
+      activeTab: 'home',
+      liquidGlassEnabled: true,
+      dockbarLayout: 'bottom',
+      showMascot: true,
+      cacheSizeMB: 248.6,
+      selectedHomeRatio: '16:9',
+      splash: {
+        enabled: true,
+        title: 'aligmontionmager',
+        subtitle: 'v3.6 • MOTION, CAMERA & VIDEO STUDIO',
+        style: 'spring',
+        duration: 2400
+      },
+      customLogoPreset: 'aqua_a',
+      customLogoBadgeText: 'AM',
+      customLogoUrl: '',
+      wallpaperUrl: '',
+      wallpaperLabel: 'Default',
+      wallpaperOverlay: 25,
+      projects: [
+        {
+          id: 'proj-1',
+          title: 'Proyek Baru',
+          duration: '00:00:12',
+          resolution: '1080P • 16:9',
+          status: 'Edited',
+          theme: 'sky'
+        },
+        {
+          id: 'proj-2',
+          title: 'Proyek Baru',
+          duration: '00:00:18',
+          resolution: '1080P • 9:16',
+          status: 'Edited',
+          theme: 'cyber'
+        }
+      ],
+      galleryItems: [
+        {
+          id: 'gal-1',
+          name: 'Preset_Liquid_Aqua.png',
+          type: 'image',
+          source: 'Galeri HP',
+          url: '',
+          theme: 'sky'
+        },
+        {
+          id: 'gal-2',
+          name: 'Motion_Beat_Clip.mp4',
+          type: 'video',
+          source: 'Galeri HP',
+          url: '',
+          theme: 'cyber'
+        }
+      ],
+      camera: {
+        isOpen: false,
+        mode: 'photo',
+        facingMode: 'environment',
+        flashOn: false,
+        focusMode: 'AF',
+        hdrOn: false,
+        aspectRatio: '3:4',
+        zoom: 1,
+        showGrid: true,
+        colorLensIndex: 0,
+        lutIndex: 0,
+        isRecording: false,
+        recSeconds: 0,
+        capturedType: null,
+        capturedUrl: null,
+        capturedBlob: null,
+        capturedName: ''
+      },
+      editor: {
+        projectName: 'Proyek Baru',
+        aspectRatio: '16:9',
+        canvasWidth: 1280,
+        canvasHeight: 720,
+        isPlaying: false,
+        frameTick: 0,
+        timelinePercent: 25,
+        keyframes: [0, 35, 75],
+        easingCurve: 'smooth',
+        activeFilterIndex: 0,
+        filterIntensity: 100,
+        activeFeatures: [],
+        scale: 100,
+        rotation: 0,
+        sharpen: 0,
+        overlayText: 'ALIGMONTIONMAGER 3.6',
+        showOverlayText: true,
+        aiEnhanced: false,
+        uploadedImage: null,
+        uploadedVideo: null
+      }
+    };
+
+    const CAMERA_COLOR_LENSES = [
+      { short: 'STD', label: 'Standar', css: 'none' },
+      { short: 'AQUA', label: 'Aqua Vivid', css: 'saturate(135%) contrast(112%)' },
+      { short: 'WARM', label: 'Warm Tone', css: 'sepia(22%) saturate(125%)' },
+      { short: 'MONO', label: 'Monochrome', css: 'grayscale(100%) contrast(120%)' }
+    ];
+
+    const CAMERA_LUTS = [
+      { short: 'NONE', label: 'Tanpa LUT', css: 'none' },
+      { short: 'CINE', label: 'Cinema Teal-Gold', css: 'contrast(118%) hue-rotate(-8deg) saturate(122%)' },
+      { short: 'LOG', label: 'Flat Log Studio', css: 'contrast(88%) brightness(106%) saturate(85%)' },
+      { short: 'VIBE', label: 'Neon Punch', css: 'contrast(125%) saturate(145%)' }
+    ];
+
+    const CAMERA_RATIOS = [
+      { key: '3:4', ratioCss: '3 / 4', maxW: '420px' },
+      { key: '1:1', ratioCss: '1 / 1', maxW: '420px' },
+      { key: '9:16', ratioCss: '9 / 16', maxW: '360px' },
+      { key: '16:9', ratioCss: '16 / 9', maxW: '460px' }
+    ];
+
+    const RATIO_PRESETS = {
+      '16:9': { w: 1280, h: 720, label: 'YouTube Landscape' },
+      '9:16': { w: 720, h: 1280, label: 'TikTok / Reels' },
+      '1:1': { w: 1080, h: 1080, label: 'Instagram Square' },
+      '4:5': { w: 864, h: 1080, label: 'Portrait Feed' },
+      '4:3': { w: 1024, h: 768, label: 'Classic TV' },
+      '21:9': { w: 1680, h: 720, label: 'Cinema Ultrawide' }
+    };
+
+    const FEATURE_CATEGORIES = [
+      'Move & Transform', 'Color & Light', 'Distortion / Warp', 'Blur & Focus',
+      'Blending & Opacity', 'Edge & Glow', 'Procedural & Noise', '3D & Camera',
+      'Matte / Mask / Key', 'Text & Typography', 'Keyframe & Easing', 'Speed & Velocity',
+      'Transition Pro', 'Vector & Shape', 'Audio Reactive', 'AI Neural Motion',
+      'Repeat & Tile', 'Retro & Glitch', 'Lens & Optics', 'Particles & Physics'
+    ];
+
+    const FEATURE_BASE_ACTIONS = [
+      'Oscillate', 'Pulse Size', 'Auto Shake', 'Swing', 'Wave Warp', 'Turbulent Displace',
+      'Gaussian Blur', 'Directional Blur', 'Motion Blur', 'Zoom Blur', 'Exposure Gamma',
+      'Hue Shift', 'Colorize', 'Vignette', 'RGB Split', 'Chromatic Aberration',
+      'Pinch Bulge', 'Swirl', 'Fractal Warp', 'Rays', 'Inner Glow', 'Outer Glow',
+      'Drop Shadow', 'Halftone', 'Pixelate', 'Mirror Tile', 'Kaleidoscope', '3D Flip',
+      'Perspective Tilt', 'Smooth Velocity', 'Elastic Bounce', 'Flash Strobe', 'Film Grain',
+      'Lens Flare', 'Anamorphic Streak', 'Neon Edge', 'Find Edges', 'Posterize', 'Solarize',
+      'Channel Remap', 'Linear Wipe', 'Radial Wipe', 'Page Curl', 'Grid Distort', 'Ripple',
+      'Smooth Zoom', 'Camera Pan', 'Beat Shake', 'Echo Trail', 'Ghosting'
+    ];
+
+    const ALL_5000_FEATURES = [];
+    (function build5000Features() {
+      let idCounter = 1;
+      for (let catIdx = 0; catIdx < FEATURE_CATEGORIES.length; catIdx++) {
+        const category = FEATURE_CATEGORIES[catIdx];
+        for (let baseIdx = 0; baseIdx < FEATURE_BASE_ACTIONS.length; baseIdx++) {
+          const baseName = FEATURE_BASE_ACTIONS[baseIdx];
+          for (let variant = 1; variant <= 5; variant++) {
+            const tierLabel = variant === 1 ? 'Standard' : variant === 2 ? 'Pro' : variant === 3 ? 'Ultra' : variant === 4 ? 'Graph' : 'Studio';
+            ALL_5000_FEATURES.push({
+              id: idCounter,
+              name: `${baseName} ${tierLabel} #${idCounter}`,
+              category: category
+            });
+            idCounter++;
+          }
+        }
+      }
+    })();
+
+    const categorySelect = document.getElementById('featureCategorySelect');
+    FEATURE_CATEGORIES.forEach(cat => {
+      const opt = document.createElement('option');
+      opt.value = cat;
+      opt.textContent = cat;
+      categorySelect.appendChild(opt);
+    });
+
+    const FILTER_PREFIXES = ['Cinema', 'Aqua', 'Teal', 'Emerald', 'Cyber', 'Velvet', 'Noir', 'Solar', 'Arctic', 'Prism'];
+    const FILTER_STYLES = ['Pure', 'Boost', 'Dream', 'HDR', 'Matte', 'Neon', 'Vintage', 'Crystal', 'Moody', 'Vivid'];
+    const ALL_100_FILTERS = [{ id: 0, name: 'Normal Original', cssFilter: 'none' }];
+    (function build100Filters() {
+      let idx = 1;
+      for (let p = 0; p < FILTER_PREFIXES.length; p++) {
+        for (let s = 0; s < FILTER_STYLES.length; s++) {
+          if (idx >= 100) break;
+          const hue = ((p * 36) + (s * 14)) % 360;
+          const sat = 105 + ((s * 9) % 65);
+          const con = 102 + ((p * 5 + s * 3) % 35);
+          const bri = 96 + ((s * 4) % 18);
+          const sep = (p === 6 || s === 6) ? 28 : 0;
+          ALL_100_FILTERS.push({
+            id: idx,
+            name: `${FILTER_PREFIXES[p]} ${FILTER_STYLES[s]}`,
+            cssFilter: `hue-rotate(${hue}deg) saturate(${sat}%) contrast(${con}%) brightness(${bri}%) sepia(${sep}%)`
+          });
+          idx++;
+        }
+      }
+    })();
+
+    const LOCAL_AI_RESPONSES = {
+      default:
+        "Halo kreator! Saya adalah asisten AI lokal 'si' versi 3.6 yang berjalan langsung di perangkat Anda tanpa koneksi internet. Ketik perintah 'is' untuk mempelajari panduan lengkap cara mengedit video maupun mengatur rasio kanvas, atau ketik '-di' untuk menjernihkan foto dan video Anda menjadi tajam beresolusi tinggi secara otomatis.",
+      is:
+        "Panduan Mengedit Aligmontionmager (Perintah is): Pertama, pilih rasio kanvas seperti 16:9 atau 9:16 lalu tekan tombol New Project atau gunakan Kamera / Media. Kedua, buka panel 5.000 Fitur untuk memasang efek seperti Auto Shake, Wave Warp, atau RGB Split. Ketiga, kunci pergerakan halus dengan tombol Keyframe dan sempurnakan warna memakai 100 Filter sebelum menekan Export.",
+      is_rasio:
+        "Panduan Ubah Rasio Kanvas (Perintah is rasio): Anda dapat menyesuaikan proporsi layar sebelum maupun saat menyunting proyek melalui tab Rasio di bilah bawah editor. Pilih 9:16 untuk video vertikal TikTok dan Reels, 16:9 untuk layar lebar YouTube, 1:1 untuk unggahan persegi, atau masukkan ukuran piksel kustom.",
+      di:
+        "Proses Penjernihan AI Lokal (-di) Berhasil Dijalankan! Mesin neural lokal telah menganalisis piksel media Anda, mengurangi bintik kompresi, menyeimbangkan pencahayaan dinamis, serta meningkatkan ketajaman detail tepi hingga setara kualitas 4K Ultra HD secara real-time.",
+      di_4k:
+        "Restorasi Detail Resolusi Tinggi (-di 4k) Selesai! Algoritma rekonstruksi tekstur lokal telah memulihkan ketajaman subjek, gradasi cahaya, dan warna agar tampak jauh lebih jernih dan bersih."
+    };
+
+    // Splash Screen Animation & Customization
+    let splashAutoDismissTimer = null;
+
+    function renderSplashScreen() {
+      const splashEl = document.getElementById('entrySplashScreen');
+      const logoBox = document.getElementById('splashLogoBox');
+      const titleEl = document.getElementById('splashTitleText');
+      const subEl = document.getElementById('splashSubtitleText');
+      if (!splashEl || !logoBox || !titleEl || !subEl) return;
+
+      splashEl.classList.remove('splash-anim-spring', 'splash-anim-wave', 'splash-anim-pop');
+      splashEl.classList.add(`splash-anim-${appState.splash.style}`);
+
+      logoBox.innerHTML = buildAppLogoInnerHTML('w-14 h-14');
+      titleEl.textContent = appState.splash.title || 'aligmontionmager';
+      subEl.textContent = appState.splash.subtitle || 'v3.6 • MOTION, CAMERA & VIDEO STUDIO';
+
+      document.querySelectorAll('.splash-style-btn').forEach(btn => {
+        const active = btn.dataset.splashStyle === appState.splash.style;
+        btn.className = active
+          ? 'splash-style-btn py-2 px-2 rounded-2xl bg-white text-slate-950 text-[10px] font-black text-center transition-all'
+          : 'splash-style-btn py-2 px-2 rounded-2xl bg-white/15 text-white text-[10px] font-bold text-center transition-all';
+      });
+
+      document.querySelectorAll('.splash-dur-btn').forEach(btn => {
+        const active = Number(btn.dataset.splashDur) === appState.splash.duration;
+        btn.className = active
+          ? 'splash-dur-btn py-1.5 px-2 rounded-full bg-white text-slate-950 text-[10px] font-black transition-all'
+          : 'splash-dur-btn py-1.5 px-2 rounded-full bg-white/15 text-white text-[10px] font-bold transition-all';
+      });
+
+      const toggleBtn = document.getElementById('toggleSplashEnabledBtn');
+      if (toggleBtn) {
+        if (appState.splash.enabled) {
+          toggleBtn.className = 'w-12 h-7 rounded-full bg-emerald-400 p-1 transition-all flex items-center justify-end shrink-0';
+          toggleBtn.innerHTML = '<span class="w-5 h-5 rounded-full bg-white shadow block"></span>';
+        } else {
+          toggleBtn.className = 'w-12 h-7 rounded-full bg-slate-600 p-1 transition-all flex items-center justify-start shrink-0';
+          toggleBtn.innerHTML = '<span class="w-5 h-5 rounded-full bg-white shadow block"></span>';
+        }
+      }
+    }
+
+    function playEntrySplashSequence(forceRun = false) {
+      clearTimeout(splashAutoDismissTimer);
+      const splashEl = document.getElementById('entrySplashScreen');
+      const progressFill = document.getElementById('splashProgressFill');
+      if (!splashEl) return;
+
+      if (!appState.splash.enabled && !forceRun) {
+        splashEl.classList.add('splash-hidden');
+        return;
+      }
+
+      renderSplashScreen();
+      splashEl.classList.remove('splash-hidden', 'splash-exiting');
+
+      // Force reflow so keyframe animation restarts cleanly
+      void splashEl.offsetWidth;
+      const logoBox = document.getElementById('splashLogoBox');
+      const titleEl = document.getElementById('splashTitleText');
+      const subEl = document.getElementById('splashSubtitleText');
+      [logoBox, titleEl, subEl].forEach(node => {
+        if (!node) return;
+        node.style.animation = 'none';
+        void node.offsetWidth;
+        node.style.animation = '';
+      });
+
+      if (progressFill) {
+        progressFill.style.transition = 'none';
+        progressFill.style.width = '0%';
+        void progressFill.offsetWidth;
+        progressFill.style.transition = `width ${appState.splash.duration}ms linear`;
+        progressFill.style.width = '100%';
+      }
+
+      splashAutoDismissTimer = setTimeout(() => {
+        dismissEntrySplashNow();
+      }, appState.splash.duration);
+    }
+
+    function dismissEntrySplashNow() {
+      clearTimeout(splashAutoDismissTimer);
+      const splashEl = document.getElementById('entrySplashScreen');
+      if (!splashEl) return;
+      splashEl.classList.add('splash-exiting');
+      setTimeout(() => {
+        splashEl.classList.add('splash-hidden');
+      }, 560);
+    }
+
+    function replayEntrySplashAnimation() {
+      closeSettingsModal();
+      playEntrySplashSequence(true);
+    }
+
+    function updateSplashCustomization() {
+      const titleVal = document.getElementById('splashTitleInput').value;
+      const subVal = document.getElementById('splashSubtitleInput').value;
+      appState.splash.title = titleVal;
+      appState.splash.subtitle = subVal;
+
+      const cleanTitle = titleVal.trim() || 'aligmontionmager';
+      document.getElementById('homeBrandHeading').textContent = cleanTitle;
+      document.getElementById('profileBrandName').textContent = cleanTitle;
+      document.getElementById('settingsAppTitleInfo').textContent = cleanTitle;
+      renderSplashScreen();
+    }
+
+    function setSplashAnimStyle(styleKey) {
+      appState.splash.style = styleKey;
+      renderSplashScreen();
+      showToast('Gaya Animasi Masuk', `Gaya ${styleKey.toUpperCase()} dipilih. Tekan Putar Ulang untuk melihat.`);
+    }
+
+    function setSplashDuration(ms) {
+      appState.splash.duration = Number(ms) || 2400;
+      renderSplashScreen();
+      showToast('Durasi Animasi Masuk', `Durasi diatur ke ${(appState.splash.duration / 1000).toFixed(1)} detik.`);
+    }
+
+    function toggleSplashEnabled() {
+      appState.splash.enabled = !appState.splash.enabled;
+      renderSplashScreen();
+      showToast('Animasi Awal Masuk', appState.splash.enabled ? 'Animasi masuk aktif saat aplikasi dibuka.' : 'Animasi masuk otomatis dinonaktifkan.');
+    }
+
+    // App Logo & Custom Wallpaper Management
+    function buildAppLogoInnerHTML(sizeClass = 'w-7 h-7') {
+      if (appState.customLogoUrl) {
+        return `<img src="${appState.customLogoUrl}" alt="Logo Aplikasi" class="w-full h-full object-cover" />`;
+      }
+      if (appState.customLogoPreset === 'prism_ring') {
+        return `
+          <svg class="${sizeClass} text-white drop-shadow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="8" />
+            <polygon points="10 8.5 16.5 12 10 15.5" fill="currentColor" stroke="none" />
+          </svg>
+        `;
+      }
+      if (appState.customLogoPreset === 'motion_wave') {
+        return `
+          <svg class="${sizeClass} text-white drop-shadow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M3 11c2.5-5 5-5 7.5 0s5 5 7.5 0c1-.8 2-1.5 3-2" />
+            <path d="M3 16.5c2.5-4 5-4 7.5 0s5 4 7.5 0" opacity="0.75" />
+          </svg>
+        `;
+      }
+      if (appState.customLogoPreset === 'studio_m') {
+        const badgeLabel = (appState.customLogoBadgeText || 'AM').toUpperCase();
+        return `<span class="text-sm font-black tracking-tighter text-white drop-shadow">${badgeLabel}</span>`;
+      }
+      return `
+        <svg class="${sizeClass} relative z-10 drop-shadow-[0_2px_8px_rgba(255,255,255,0.65)]" viewBox="0 0 36 36" fill="none">
+          <defs>
+            <linearGradient id="logoGrad" x1="4" y1="30" x2="32" y2="6" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#A7F3D0" />
+              <stop offset="55%" stop-color="#FFFFFF" />
+              <stop offset="100%" stop-color="#BAE6FD" />
+            </linearGradient>
+          </defs>
+          <path d="M18 5L6.5 29.5H12.5L15.2 23.4H22.8L25.5 29.5H31.5L20 5H18ZM17.1 18.6L19 13.9L20.9 18.6H17.1Z" fill="url(#logoGrad)" />
+          <path d="M11 21.5C15.5 18.5 22.5 18.2 27.5 21" stroke="#0284C7" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+        </svg>
+      `;
+    }
+
+    function renderAppLogos() {
+      const headerLogo = document.getElementById('appHeaderLogoContainer');
+      const profileLogo = document.getElementById('profileLogoBadge');
+      const splashLogo = document.getElementById('splashLogoBox');
+      const presetBadgePreview = document.getElementById('presetBadgePreviewText');
+
+      if (headerLogo) headerLogo.innerHTML = buildAppLogoInnerHTML('w-7 h-7');
+      if (profileLogo) profileLogo.innerHTML = buildAppLogoInnerHTML('w-10 h-10');
+      if (splashLogo) splashLogo.innerHTML = buildAppLogoInnerHTML('w-14 h-14');
+      if (presetBadgePreview) presetBadgePreview.textContent = (appState.customLogoBadgeText || 'AM').toUpperCase();
+
+      document.querySelectorAll('.logo-preset-btn').forEach(btn => {
+        const active = !appState.customLogoUrl && btn.dataset.logoPreset === appState.customLogoPreset;
+        btn.className = active
+          ? 'logo-preset-btn p-2 rounded-2xl bg-white/25 border border-white flex flex-col items-center gap-1 transition-all'
+          : 'logo-preset-btn p-2 rounded-2xl bg-white/10 border border-white/20 flex flex-col items-center gap-1 transition-all';
+      });
+    }
+
+    function updateCustomLogoBadgeText(val) {
+      appState.customLogoBadgeText = val.trim() || 'AM';
+      renderAppLogos();
+    }
+
+    function selectPresetAppLogo(presetKey) {
+      appState.customLogoPreset = presetKey;
+      appState.customLogoUrl = '';
+      renderAppLogos();
+      showToast('Logo Aplikasi Diubah', 'Logo baru diterapkan ke splash, header & profil.');
+    }
+
+    function handleCustomLogoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        appState.customLogoUrl = String(ev.target.result || '');
+        renderAppLogos();
+        showToast('Logo Kustom Terpasang', `${file.name} digunakan sebagai logo aplikasi.`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyWallpaperVisual(url, labelText) {
+      const layer = document.getElementById('customWallpaperLayer');
+      const scrim = document.getElementById('customWallpaperScrim');
+      const desc = document.getElementById('wallpaperStatusDesc');
+
+      if (url) {
+        appState.wallpaperUrl = url;
+        appState.wallpaperLabel = labelText || 'Wallpaper Kustom';
+        layer.style.backgroundImage = `url("${url}")`;
+        layer.classList.add('has-wallpaper');
+        scrim.classList.add('has-wallpaper');
+        document.body.classList.add('custom-wallpaper-active');
+        if (desc) desc.textContent = `Aktif: ${appState.wallpaperLabel}`;
+      } else {
+        appState.wallpaperUrl = '';
+        appState.wallpaperLabel = 'Default';
+        layer.style.backgroundImage = '';
+        layer.classList.remove('has-wallpaper');
+        scrim.classList.remove('has-wallpaper');
+        document.body.classList.remove('custom-wallpaper-active');
+        if (desc) desc.textContent = 'Default: Gradien Liquid Glass Cerah';
+      }
+    }
+
+    function createPresetWallpaperDataUrl(palette) {
+      const c = document.createElement('canvas');
+      c.width = 720;
+      c.height = 1280;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, c.width, c.height);
+      if (palette === 'sunset') {
+        grad.addColorStop(0, '#f59e0b');
+        grad.addColorStop(0.45, '#ec4899');
+        grad.addColorStop(1, '#312e81');
+      } else {
+        grad.addColorStop(0, '#10b981');
+        grad.addColorStop(0.5, '#0ea5e9');
+        grad.addColorStop(1, '#1e3a8a');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      const orb = ctx.createRadialGradient(c.width * 0.65, c.height * 0.25, 20, c.width * 0.65, c.height * 0.25, 380);
+      orb.addColorStop(0, 'rgba(255,255,255,0.45)');
+      orb.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = orb;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      return c.toDataURL('image/png');
+    }
+
+    function applyPresetWallpaper(palette) {
+      const dataUrl = createPresetWallpaperDataUrl(palette);
+      const name = palette === 'sunset' ? 'Horizon Glow' : 'Aurora Aqua';
+      applyWallpaperVisual(dataUrl, name);
+      showToast('Wallpaper UI Diterapkan', `Wallpaper ${name} aktif di latar aplikasi.`);
+    }
+
+    function handleCustomWallpaperUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const resultUrl = String(ev.target.result || '');
+        applyWallpaperVisual(resultUrl, file.name);
+        showToast('Wallpaper Sendiri Aktif', `${file.name} dipasang sebagai latar UI aplikasi.`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetWallpaperToDefault() {
+      applyWallpaperVisual('', 'Default');
+      document.getElementById('wallpaperOverlaySlider').value = 25;
+      updateWallpaperOverlay(25);
+      showToast('Wallpaper Direset', 'Kembali ke wallpaper bawaan Liquid Glass.');
+    }
+
+    function updateWallpaperOverlay(val) {
+      const num = Number(val);
+      appState.wallpaperOverlay = num;
+      document.getElementById('wallpaperOverlayVal').textContent = `${num}%`;
+      document.documentElement.style.setProperty('--wallpaper-overlay-opacity', String(num / 100));
+    }
+
+    function updateIOSClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const el = document.getElementById('iosLiveClock');
+      if (el) el.textContent = `${hh}:${mm}`;
+    }
+
+    function toggleDynamicIsland() {
+      const pill = document.getElementById('dynamicIslandPill');
+      const label = document.getElementById('dynamicIslandLabel');
+      pill.classList.toggle('expanded');
+      label.textContent = pill.classList.contains('expanded')
+        ? `AI si Aktif • ${appState.selectedHomeRatio} • 60FPS`
+        : 'Engine 60FPS';
+    }
+
+    let toastTimer = null;
+    function showToast(title, message) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMessage').textContent = message;
+      banner.classList.remove('opacity-0', '-translate-y-4');
+      banner.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', '-translate-y-4');
+      }, 3200);
+    }
+
+    function selectHomeAspectRatio(ratioKey) {
+      appState.selectedHomeRatio = ratioKey;
+      const preset = RATIO_PRESETS[ratioKey] || RATIO_PRESETS['16:9'];
+      document.getElementById('homeSelectedRatioBadge').textContent = `${ratioKey} ${preset.label.split(' ')[0]}`;
+      document.getElementById('newProjectSubMeta').textContent = `Rasio ${ratioKey} • 1080P • 60 FPS`;
+      document.querySelectorAll('.home-ratio-btn').forEach(btn => {
+        btn.className = btn.dataset.homeRatio === ratioKey
+          ? 'home-ratio-btn py-1.5 rounded-full bg-white text-slate-950 text-[11px] font-extrabold transition-all shadow'
+          : 'home-ratio-btn py-1.5 rounded-full bg-white/15 text-white text-[11px] font-bold transition-all';
+      });
+    }
+
+    function renderProjects() {
+      const homeList = document.getElementById('homeProjectsList');
+      const libList = document.getElementById('libraryProjectsList');
+      homeList.innerHTML = '';
+      libList.innerHTML = '';
+
+      const galBadge = document.getElementById('homeGalleryCountSub');
+      if (galBadge) galBadge.textContent = `${appState.galleryItems.length} Media tersimpan`;
+
+      appState.projects.forEach(proj => {
+        const thumbGradient = proj.theme === 'sky'
+          ? 'from-sky-400 via-blue-500 to-emerald-400'
+          : 'from-indigo-900 via-purple-700 to-cyan-500';
+
+        const cardHTML = `
+          <div onclick="openEditorWorkspace('${proj.title}', '${proj.theme}')" class="liquid-glass liquid-card-press rounded-[24px] p-2.5 flex items-center justify-between gap-3 cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-28 h-16 rounded-2xl bg-gradient-to-br ${thumbGradient} relative overflow-hidden flex items-center justify-center shrink-0 border border-white/40">
+                <div class="w-8 h-8 rounded-full bg-slate-900/60 backdrop-blur-md border border-white/60 flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </div>
+              </div>
+              <div class="min-w-0">
+                <h4 class="text-[15px] font-extrabold text-white truncate">${proj.title}</h4>
+                <p class="text-[11px] font-medium text-white/90 mt-0.5">${proj.duration} • ${proj.resolution}</p>
+                <span class="inline-flex items-center gap-1 mt-1.5 px-2.5 py-0.5 rounded-full bg-white/20 border border-white/35 text-[10px] font-bold text-white">
+                  <span>${proj.status}</span>
+                </span>
+              </div>
+            </div>
+            <button onclick="event.stopPropagation(); duplicateProject('${proj.id}')" aria-label="Duplikasi Proyek" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
+                <circle cx="6" cy="12" r="1.8" />
+                <circle cx="12" cy="12" r="1.8" />
+                <circle cx="18" cy="12" r="1.8" />
+              </svg>
+            </button>
+          </div>
+        `;
+        homeList.insertAdjacentHTML('beforeend', cardHTML);
+        libList.insertAdjacentHTML('beforeend', cardHTML);
+      });
+    }
+
+    function duplicateProject(projId) {
+      const target = appState.projects.find(p => p.id === projId);
+      if (!target) return;
+      appState.projects.unshift({
+        id: 'proj-' + Date.now(),
+        title: target.title + ' Salinan',
+        duration: target.duration,
+        resolution: target.resolution,
+        status: 'Edited',
+        theme: target.theme
+      });
+      renderProjects();
+      showToast('Proyek Diduplikasi', 'Salinan proyek ditambahkan ke Library.');
+    }
+
+    function renderTemplates() {
+      const grid = document.getElementById('templatesGrid');
+      const presets = [
+        { name: 'Velocity Beat Shake', dur: '00:00:15', fx: 'Shake Pro + RGB Split', ratio: '9:16' },
+        { name: 'Liquid Glass Intro', dur: '00:00:10', fx: 'Outer Glow + Zoom Blur', ratio: '16:9' },
+        { name: 'Cinematic Teal & Orange', dur: '00:00:24', fx: 'Cinema HDR + Vignette', ratio: '21:9' },
+        { name: 'Typography Beat Sync', dur: '00:00:18', fx: 'Wave Warp + Swing', ratio: '1:1' },
+        { name: '3D Camera Parallax', dur: '00:00:20', fx: 'Perspective Tilt + Rays', ratio: '4:5' },
+        { name: 'Neon Cyber Transition', dur: '00:00:12', fx: 'Kaleidoscope + Strobe', ratio: '9:16' }
+      ];
+      grid.innerHTML = presets.map((item, idx) => `
+        <div onclick="selectHomeAspectRatio('${item.ratio}'); openEditorWorkspace('${item.name}', '${idx % 2 === 0 ? 'sky' : 'cyber'}')" class="liquid-glass liquid-card-press rounded-[24px] p-3 cursor-pointer flex flex-col justify-between">
+          <div class="h-24 rounded-2xl bg-gradient-to-br ${idx % 2 === 0 ? 'from-emerald-300/60 to-sky-500/60' : 'from-cyan-400/60 to-indigo-600/60'} border border-white/35 mb-2.5 flex items-center justify-center relative">
+            <span class="absolute top-1.5 right-1.5 text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-black/45 text-white">${item.ratio}</span>
+            <svg class="w-8 h-8 text-white/90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+          </div>
+          <div>
+            <h4 class="text-xs font-extrabold text-white truncate">${item.name}</h4>
+            <p class="text-[10px] text-white/90 mt-0.5 truncate">${item.fx}</p>
+            <span class="inline-block mt-2 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/20 text-white">${item.dur} • Gunakan</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Bubble Dockbar Sliding Pill & Pointer Drag Scrubbing
+    let isDockScrubbing = false;
+    let dockScrubTargetTab = null;
+
+    function updateDockSlidingPill(targetTab, animateSpring = true) {
+      const container = document.getElementById('dockInnerContainer');
+      const pill = document.getElementById('dockSlidingPill');
+      if (!container || !pill) return;
+
+      const tabToMatch = targetTab || appState.activeTab;
+      const btn = container.querySelector(`.dock-item[data-tab="${tabToMatch}"]`) ||
+                  container.querySelector(`.dock-item[data-tab="${appState.activeTab}"]`);
+      if (!btn) return;
+
+      const cRect = container.getBoundingClientRect();
+      const bRect = btn.getBoundingClientRect();
+      const left = bRect.left - cRect.left;
+      const top = bRect.top - cRect.top;
+      const width = bRect.width;
+      const height = bRect.height;
+
+      if (!animateSpring) pill.style.transition = 'none';
+      const transformVal = `translate3d(${left}px, ${top}px, 0)`;
+      pill.style.width = `${width}px`;
+      pill.style.height = `${height}px`;
+      pill.style.setProperty('--pill-transform', transformVal);
+      pill.style.transform = transformVal;
+
+      if (!animateSpring) {
+        void pill.offsetWidth;
+        pill.style.transition = '';
+      }
+    }
+
+    function handleDockTabClick(tabName) {
+      if (isDockScrubbing) return;
+      if (tabName === 'create') {
+        updateDockSlidingPill('create', true);
+        openEditorWorkspace('Proyek Baru', 'new');
+        setTimeout(() => updateDockSlidingPill(appState.activeTab, true), 260);
+        return;
+      }
+      switchMainTab(tabName);
+    }
+
+    function initDockbarDragScrub() {
+      const container = document.getElementById('dockInnerContainer');
+      const pill = document.getElementById('dockSlidingPill');
+      if (!container || !pill) return;
+
+      function getTabFromPointer(clientX, clientY) {
+        let closestTab = null;
+        let minDist = Infinity;
+        container.querySelectorAll('.dock-item').forEach(item => {
+          const rect = item.getBoundingClientRect();
+          const dist = Math.hypot(clientX - (rect.left + rect.width / 2), clientY - (rect.top + rect.height / 2));
+          if (dist < minDist) {
+            minDist = dist;
+            closestTab = item.dataset.tab;
+          }
+        });
+        return closestTab;
+      }
+
+      function highlightScrubTarget(tab) {
+        container.querySelectorAll('.dock-item').forEach(el => {
+          el.classList.toggle('is-scrub-hover', el.dataset.tab === tab);
+        });
+      }
+
+      container.addEventListener('pointerdown', (e) => {
+        const startTab = getTabFromPointer(e.clientX, e.clientY);
+        if (!startTab) return;
+        isDockScrubbing = true;
+        dockScrubTargetTab = startTab;
+        pill.classList.add('scrubbing');
+        updateDockSlidingPill(startTab, false);
+        highlightScrubTarget(startTab);
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDockScrubbing) return;
+        const hoveredTab = getTabFromPointer(e.clientX, e.clientY);
+        if (hoveredTab && hoveredTab !== dockScrubTargetTab) {
+          dockScrubTargetTab = hoveredTab;
+          updateDockSlidingPill(hoveredTab, false);
+          highlightScrubTarget(hoveredTab);
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!isDockScrubbing) return;
+        const finalTab = dockScrubTargetTab || appState.activeTab;
+        isDockScrubbing = false;
+        pill.classList.remove('scrubbing');
+        container.querySelectorAll('.dock-item').forEach(el => el.classList.remove('is-scrub-hover'));
+
+        if (finalTab === 'create') {
+          updateDockSlidingPill('create', true);
+          openEditorWorkspace('Proyek Baru', 'new');
+          setTimeout(() => updateDockSlidingPill(appState.activeTab, true), 260);
+        } else {
+          switchMainTab(finalTab);
+        }
+        dockScrubTargetTab = null;
+      });
+
+      window.addEventListener('resize', () => updateDockSlidingPill(appState.activeTab, false));
+    }
+
+    function switchMainTab(tabName) {
+      appState.activeTab = tabName;
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      const targetView = document.getElementById('view' + tabName.charAt(0).toUpperCase() + tabName.slice(1));
+      if (targetView) targetView.classList.add('active');
+
+      document.querySelectorAll('.dock-item[data-tab]').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.remove('text-white/75');
+          btn.classList.add('text-white');
+        } else if (btn.dataset.tab !== 'create') {
+          btn.classList.add('text-white/75');
+          btn.classList.remove('text-white');
+        }
+      });
+
+      requestAnimationFrame(() => updateDockSlidingPill(tabName, true));
+    }
+
+    function setDockbarLayout(layout) {
+      appState.dockbarLayout = layout;
+      const dock = document.getElementById('mainDockbar');
+      const inner = document.getElementById('dockInnerContainer');
+      const root = document.getElementById('appRoot');
+      const labels = document.querySelectorAll('.dock-label');
+
+      dock.className = 'transition-all duration-500';
+      inner.classList.remove('flex-col', 'py-4', 'px-1.5', 'gap-3');
+      inner.classList.add('justify-between');
+      labels.forEach(l => l.classList.remove('hidden'));
+      root.classList.remove('pt-16', 'pr-20');
+      root.classList.add('pb-28');
+
+      if (layout === 'bottom') dock.classList.add('dock-wrapper-bottom');
+      else if (layout === 'compact') {
+        dock.classList.add('dock-wrapper-compact');
+        labels.forEach(l => l.classList.add('hidden'));
+      } else if (layout === 'top') {
+        dock.classList.add('dock-wrapper-top');
+        root.classList.remove('pb-28');
+        root.classList.add('pt-16', 'pb-8');
+      } else if (layout === 'side') {
+        dock.classList.add('dock-wrapper-side');
+        inner.classList.remove('justify-between');
+        inner.classList.add('flex-col', 'py-3', 'px-1.5', 'gap-2.5');
+        labels.forEach(l => l.classList.add('hidden'));
+        root.classList.add('pr-20');
+      }
+
+      document.querySelectorAll('.dock-opt-btn').forEach(btn => {
+        btn.className = btn.dataset.dockOpt === layout
+          ? 'dock-opt-btn py-2.5 px-3 rounded-full bg-white text-slate-950 text-xs font-extrabold text-left'
+          : 'dock-opt-btn py-2.5 px-3 rounded-full bg-white/15 text-white text-xs font-bold text-left';
+      });
+
+      setTimeout(() => updateDockSlidingPill(appState.activeTab, true), 120);
+      showToast('Tata Letak Dockbar Diubah', 'Posisi bilah gelembung diperbarui.');
+    }
+
+    // Pro Camera Studio Logic
+    let cameraMediaStream = null;
+    let cameraMediaRecorder = null;
+    let cameraRecordedChunks = [];
+    let cameraRecInterval = null;
+    let cameraSimAnimId = null;
+
+    function computeCameraCssFilter() {
+      const parts = [];
+      const lens = CAMERA_COLOR_LENSES[appState.camera.colorLensIndex] || CAMERA_COLOR_LENSES[0];
+      const lut = CAMERA_LUTS[appState.camera.lutIndex] || CAMERA_LUTS[0];
+      if (lens.css !== 'none') parts.push(lens.css);
+      if (lut.css !== 'none') parts.push(lut.css);
+      if (appState.camera.hdrOn) parts.push('contrast(116%) saturate(124%) brightness(105%)');
+      if (appState.camera.focusMode === 'MACRO') parts.push('contrast(108%)');
+      return parts.length ? parts.join(' ') : 'none';
+    }
+
+    function applyCameraViewfinderTransforms() {
+      const videoEl = document.getElementById('cameraLiveVideo');
+      const simCanvas = document.getElementById('cameraSimCanvas');
+      const filterStr = computeCameraCssFilter();
+      const zoom = appState.camera.zoom || 1;
+      const mirrorX = appState.camera.facingMode === 'user' ? -zoom : zoom;
+      const transformStr = `scale(${mirrorX}, ${zoom})`;
+
+      [videoEl, simCanvas].forEach(el => {
+        if (!el) return;
+        el.style.filter = filterStr;
+        el.style.transform = transformStr;
+      });
+    }
+
+    function updateCameraGalleryThumb() {
+      const thumbImg = document.getElementById('cameraGalleryThumbImg');
+      if (!thumbImg) return;
+      const firstImg = appState.galleryItems.find(item => item.url && item.type === 'image');
+      if (firstImg && firstImg.url) {
+        thumbImg.src = firstImg.url;
+      } else {
+        thumbImg.src = 'https://placehold.co/96x96/0d9488/ffffff?text=GAL';
+      }
+    }
+
+    function openCameraStudio(initialMode = 'photo') {
+      appState.camera.isOpen = true;
+      appState.camera.capturedType = null;
+      appState.camera.capturedUrl = null;
+      appState.camera.capturedBlob = null;
+
+      updateCameraGalleryThumb();
+      applyCameraAspectRatioUI();
+      setCameraZoom(appState.camera.zoom || 1, true);
+      syncCameraTopBarUI();
+      toggleCameraGridOverlay(appState.camera.showGrid, true);
+
+      document.getElementById('cameraCapturePreviewBox').classList.add('hidden');
+      document.getElementById('capturedPhotoPreviewImg').classList.add('hidden');
+      document.getElementById('capturedVideoPreviewEl').classList.add('hidden');
+      document.getElementById('cameraBottomControls').classList.remove('hidden');
+
+      setCameraCaptureMode(initialMode);
+      document.getElementById('cameraStudioModal').classList.add('open');
+      startCameraHardwareOrSimulation();
+    }
+
+    function closeCameraStudio() {
+      stopCameraRecordingTimer();
+      if (cameraMediaRecorder && cameraMediaRecorder.state !== 'inactive') {
+        try { cameraMediaRecorder.stop(); } catch (err) {}
+      }
+      stopCameraStreams();
+      appState.camera.isOpen = false;
+      document.getElementById('cameraStudioModal').classList.remove('open');
+    }
+
+    function stopCameraStreams() {
+      if (cameraMediaStream) {
+        cameraMediaStream.getTracks().forEach(track => track.stop());
+        cameraMediaStream = null;
+      }
+      if (cameraSimAnimId) {
+        cancelAnimationFrame(cameraSimAnimId);
+        cameraSimAnimId = null;
+      }
+    }
+
+    async function startCameraHardwareOrSimulation() {
+      stopCameraStreams();
+      const videoEl = document.getElementById('cameraLiveVideo');
+      const simCanvas = document.getElementById('cameraSimCanvas');
+      const sourceBadge = document.getElementById('cameraSourceBadge');
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: appState.camera.facingMode },
+            audio: appState.camera.mode === 'video'
+          });
+          cameraMediaStream = stream;
+          videoEl.srcObject = stream;
+          videoEl.classList.remove('hidden');
+          simCanvas.classList.add('hidden');
+          applyCameraViewfinderTransforms();
+          sourceBadge.textContent = `Kamera ${appState.camera.facingMode === 'user' ? 'Depan' : 'Belakang'} • ${appState.camera.aspectRatio}`;
+          return;
+        } catch (err) {}
+      }
+
+      videoEl.classList.add('hidden');
+      simCanvas.classList.remove('hidden');
+      applyCameraViewfinderTransforms();
+      sourceBadge.textContent = `Studio Cam • ${appState.camera.aspectRatio} • ${appState.camera.zoom}x`;
+      startCameraSimCanvasLoop();
+    }
+
+    function startCameraSimCanvasLoop() {
+      const canvas = document.getElementById('cameraSimCanvas');
+      const ctx = canvas.getContext('2d');
+      let tick = 0;
+
+      function drawSim() {
+        if (!appState.camera.isOpen) return;
+        tick += 0.035;
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.save();
+
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#0f172a');
+        grad.addColorStop(0.5, '#0d9488');
+        grad.addColorStop(1, '#0284c7');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        for (let i = 0; i < 3; i++) {
+          const cx = w * 0.5 + Math.cos(tick + i * 2) * (w * 0.22);
+          const cy = h * 0.45 + Math.sin(tick * 1.3 + i) * (h * 0.14);
+          const r = 130 + i * 28;
+          const orb = ctx.createRadialGradient(cx, cy, 10, cx, cy, r);
+          orb.addColorStop(0, 'rgba(167, 243, 208, 0.72)');
+          orb.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = orb;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 30px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText((appState.splash.title || 'aligmontionmager').toUpperCase(), w / 2, h / 2 - 14);
+        ctx.font = '600 18px Inter, sans-serif';
+        ctx.fillStyle = '#bae6fd';
+        ctx.fillText(`${appState.camera.mode.toUpperCase()} • ${appState.camera.aspectRatio} • ${appState.camera.zoom}x`, w / 2, h / 2 + 22);
+
+        ctx.restore();
+        cameraSimAnimId = requestAnimationFrame(drawSim);
+      }
+
+      drawSim();
+    }
+
+    function syncCameraTopBarUI() {
+      const flashBtn = document.getElementById('camFlashToggleBtn');
+      const flashTxt = document.getElementById('camFlashStateText');
+      if (appState.camera.flashOn) {
+        flashBtn.className = 'w-10 h-9 rounded-xl bg-amber-400/25 border border-amber-300 flex flex-col items-center justify-center text-amber-300 transition-all';
+        flashTxt.textContent = 'ON';
+      } else {
+        flashBtn.className = 'w-10 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center justify-center text-white transition-all';
+        flashTxt.textContent = 'OFF';
+      }
+
+      const focusBtn = document.getElementById('camFocusToggleBtn');
+      const focusTxt = document.getElementById('camFocusStateText');
+      if (appState.camera.focusMode === 'MACRO') {
+        focusBtn.className = 'w-10 h-9 rounded-xl bg-emerald-400/25 border border-emerald-300 flex flex-col items-center justify-center text-emerald-300 transition-all';
+        focusTxt.textContent = 'MAC';
+      } else {
+        focusBtn.className = 'w-10 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center justify-center text-white transition-all';
+        focusTxt.textContent = 'AF';
+      }
+
+      const hdrBtn = document.getElementById('camHdrToggleBtn');
+      const hdrTxt = document.getElementById('camHdrStateText');
+      if (appState.camera.hdrOn) {
+        hdrBtn.className = 'w-10 h-9 rounded-xl bg-amber-400/25 border border-amber-300 flex flex-col items-center justify-center px-1 text-amber-300 transition-all';
+        hdrTxt.textContent = 'ON';
+      } else {
+        hdrBtn.className = 'w-10 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center justify-center px-1 text-white transition-all';
+        hdrTxt.textContent = 'OFF';
+      }
+
+      const lens = CAMERA_COLOR_LENSES[appState.camera.colorLensIndex] || CAMERA_COLOR_LENSES[0];
+      const lensBtn = document.getElementById('camColorLensBtn');
+      document.getElementById('camLensShortLabel').textContent = lens.short;
+      lensBtn.className = appState.camera.colorLensIndex > 0
+        ? 'w-10 h-9 rounded-xl bg-cyan-400/25 border border-cyan-300 flex flex-col items-center justify-center text-cyan-200 transition-all'
+        : 'w-10 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center justify-center text-white transition-all';
+
+      const lut = CAMERA_LUTS[appState.camera.lutIndex] || CAMERA_LUTS[0];
+      const lutBtn = document.getElementById('camLutToggleBtn');
+      document.getElementById('camLutShortLabel').textContent = lut.short;
+      lutBtn.className = appState.camera.lutIndex > 0
+        ? 'w-10 h-9 rounded-xl bg-emerald-400/25 border border-emerald-300 flex flex-col items-center justify-center text-emerald-200 transition-all'
+        : 'w-10 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center justify-center text-white transition-all';
+    }
+
+    function toggleCameraFlash() {
+      appState.camera.flashOn = !appState.camera.flashOn;
+      syncCameraTopBarUI();
+      showToast('Flash Kamera', appState.camera.flashOn ? 'Flash diaktifkan saat pemotretan.' : 'Flash dimatikan.');
+    }
+
+    function toggleCameraFocusMode() {
+      appState.camera.focusMode = appState.camera.focusMode === 'AF' ? 'MACRO' : 'AF';
+      syncCameraTopBarUI();
+      applyCameraViewfinderTransforms();
+      showToast('Mode Fokus', appState.camera.focusMode === 'MACRO' ? 'Fokus Makro AI aktif.' : 'Auto Fokus (AF) aktif.');
+    }
+
+    function toggleCameraHDR() {
+      appState.camera.hdrOn = !appState.camera.hdrOn;
+      syncCameraTopBarUI();
+      applyCameraViewfinderTransforms();
+      showToast('HDR Kamera', appState.camera.hdrOn ? 'HDR dinamis diaktifkan.' : 'HDR dimatikan.');
+    }
+
+    function applyCameraAspectRatioUI() {
+      const cfg = CAMERA_RATIOS.find(r => r.key === appState.camera.aspectRatio) || CAMERA_RATIOS[0];
+      const frame = document.getElementById('cameraViewfinderFrame');
+      if (frame) {
+        frame.style.aspectRatio = cfg.ratioCss;
+        frame.style.maxWidth = cfg.maxW;
+      }
+      document.getElementById('camRatioBtnLabel').textContent = cfg.key;
+      document.getElementById('cameraActiveRatioPill').textContent = cfg.key;
+    }
+
+    function cycleCameraAspectRatio() {
+      const idx = CAMERA_RATIOS.findIndex(r => r.key === appState.camera.aspectRatio);
+      const next = CAMERA_RATIOS[(idx + 1) % CAMERA_RATIOS.length];
+      appState.camera.aspectRatio = next.key;
+      applyCameraAspectRatioUI();
+      showToast('Rasio Kamera', `Rasio viewfinder diubah ke ${next.key}.`);
+    }
+
+    function cycleCameraColorLens() {
+      appState.camera.colorLensIndex = (appState.camera.colorLensIndex + 1) % CAMERA_COLOR_LENSES.length;
+      syncCameraTopBarUI();
+      applyCameraViewfinderTransforms();
+      const lens = CAMERA_COLOR_LENSES[appState.camera.colorLensIndex];
+      showToast('Filter Lensa', `Lensa warna: ${lens.label}.`);
+    }
+
+    function cycleCameraLUT() {
+      appState.camera.lutIndex = (appState.camera.lutIndex + 1) % CAMERA_LUTS.length;
+      syncCameraTopBarUI();
+      applyCameraViewfinderTransforms();
+      const lut = CAMERA_LUTS[appState.camera.lutIndex];
+      showToast('Profil LUT', `LUT aktif: ${lut.label}.`);
+    }
+
+    function setCameraZoom(zoomLevel, silent = false) {
+      appState.camera.zoom = zoomLevel;
+      document.querySelectorAll('.cam-zoom-pill').forEach(btn => {
+        const isCurrent = Number(btn.dataset.zoom) === zoomLevel;
+        btn.className = isCurrent
+          ? 'cam-zoom-pill w-8 h-8 rounded-full bg-black/85 border border-amber-400 text-amber-300 text-[11px] font-black flex items-center justify-center transition-all'
+          : 'cam-zoom-pill w-8 h-8 rounded-full bg-black/50 text-white/90 text-[11px] font-bold flex items-center justify-center transition-all';
+      });
+      applyCameraViewfinderTransforms();
+      if (!silent) showToast('Zoom Kamera', `Pembesaran lensa diatur ke ${zoomLevel}x.`);
+    }
+
+    function toggleCameraGridOverlay(forceVal, silent = false) {
+      appState.camera.showGrid = typeof forceVal === 'boolean' ? forceVal : !appState.camera.showGrid;
+      const gridEl = document.getElementById('cameraGridOverlay');
+      if (gridEl) gridEl.classList.toggle('hidden', !appState.camera.showGrid);
+      if (!silent) {
+        showToast('Grid Rule of Thirds', appState.camera.showGrid ? 'Garis grid ditampilkan.' : 'Garis grid disembunyikan.');
+      }
+    }
+
+    function switchCameraFacing() {
+      appState.camera.facingMode = appState.camera.facingMode === 'environment' ? 'user' : 'environment';
+      startCameraHardwareOrSimulation();
+      showToast('Kamera Diganti', `Beralih ke ${appState.camera.facingMode === 'user' ? 'kamera depan' : 'kamera belakang'}.`);
+    }
+
+    function setCameraCaptureMode(mode) {
+      if (appState.camera.isRecording) return;
+      appState.camera.mode = mode;
+      const innerCore = document.getElementById('shutterInnerCore');
+
+      document.querySelectorAll('.cam-mode-pill').forEach(btn => {
+        const active = btn.dataset.camMode === mode;
+        btn.className = active
+          ? 'cam-mode-pill px-4 py-1.5 rounded-full text-[11px] font-black tracking-wide bg-white/25 text-amber-300 shadow transition-all shrink-0'
+          : 'cam-mode-pill px-4 py-1.5 rounded-full text-[11px] font-extrabold tracking-wide text-white/80 hover:text-white transition-all shrink-0';
+      });
+
+      if (mode === 'video') {
+        innerCore.className = 'w-12 h-12 rounded-full bg-rose-500 block transition-all duration-200';
+      } else {
+        innerCore.className = 'w-14 h-14 rounded-full bg-white block transition-all duration-200';
+      }
+    }
+
+    function triggerFlashPulseIfEnabled() {
+      if (!appState.camera.flashOn) return;
+      const overlay = document.getElementById('cameraFlashPulseOverlay');
+      if (!overlay) return;
+      overlay.style.opacity = '0.85';
+      setTimeout(() => {
+        overlay.style.opacity = '0';
+      }, 150);
+    }
+
+    function triggerCameraShutter() {
+      if (appState.camera.mode === 'video') {
+        if (!appState.camera.isRecording) startCameraVideoRecording();
+        else stopCameraVideoRecording();
+      } else {
+        triggerFlashPulseIfEnabled();
+        captureCameraPhoto();
+      }
+    }
+
+    function captureCameraPhoto() {
+      const videoEl = document.getElementById('cameraLiveVideo');
+      const simCanvas = document.getElementById('cameraSimCanvas');
+      const snapCanvas = document.createElement('canvas');
+      snapCanvas.width = 900;
+      snapCanvas.height = 1200;
+      const ctx = snapCanvas.getContext('2d');
+      ctx.filter = computeCameraCssFilter();
+
+      const zoom = appState.camera.zoom || 1;
+      const drawW = snapCanvas.width * zoom;
+      const drawH = snapCanvas.height * zoom;
+      const offsetX = (snapCanvas.width - drawW) / 2;
+      const offsetY = (snapCanvas.height - drawH) / 2;
+
+      if (cameraMediaStream && !videoEl.classList.contains('hidden') && videoEl.videoWidth > 0) {
+        ctx.drawImage(videoEl, offsetX, offsetY, drawW, drawH);
+      } else {
+        ctx.drawImage(simCanvas, offsetX, offsetY, drawW, drawH);
+      }
+
+      const modeTag = appState.camera.mode === 'portrait' ? 'Potret' : 'Foto';
+      const dataUrl = snapCanvas.toDataURL('image/png');
+      snapCanvas.toBlob((blob) => {
+        showCapturedMediaResult('image', dataUrl, blob, `${modeTag}_Kamera_${Date.now()}.png`, `${modeTag} (${appState.camera.aspectRatio}, ${zoom}x) berhasil diambil`);
+      }, 'image/png');
+    }
+
+    function startCameraVideoRecording() {
+      triggerFlashPulseIfEnabled();
+      appState.camera.isRecording = true;
+      appState.camera.recSeconds = 0;
+      cameraRecordedChunks = [];
+
+      document.getElementById('cameraRecordingHud').classList.remove('hidden');
+      document.getElementById('cameraRecTimerText').textContent = 'REC 00:00';
+      document.getElementById('shutterInnerCore').className = 'w-8 h-8 rounded-md bg-rose-500 block transition-all duration-200';
+
+      cameraRecInterval = setInterval(() => {
+        appState.camera.recSeconds += 1;
+        const m = String(Math.floor(appState.camera.recSeconds / 60)).padStart(2, '0');
+        const s = String(appState.camera.recSeconds % 60).padStart(2, '0');
+        document.getElementById('cameraRecTimerText').textContent = `REC ${m}:${s}`;
+      }, 1000);
+
+      try {
+        const sourceStream = cameraMediaStream || document.getElementById('cameraSimCanvas').captureStream(30);
+        cameraMediaRecorder = new MediaRecorder(sourceStream);
+        cameraMediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) cameraRecordedChunks.push(ev.data);
+        };
+        cameraMediaRecorder.onstop = () => {
+          const blob = new Blob(cameraRecordedChunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          showCapturedMediaResult('video', url, blob, `Video_Kamera_${Date.now()}.webm`, `Video direkam (${appState.camera.recSeconds} detik)`);
+        };
+        cameraMediaRecorder.start();
+      } catch (err) {
+        appState.camera._fallbackVideoSnapshot = document.getElementById('cameraSimCanvas').toDataURL('image/png');
+      }
+    }
+
+    function stopCameraVideoRecording() {
+      appState.camera.isRecording = false;
+      stopCameraRecordingTimer();
+      document.getElementById('cameraRecordingHud').classList.add('hidden');
+      document.getElementById('shutterInnerCore').className = 'w-12 h-12 rounded-full bg-rose-500 block transition-all duration-200';
+
+      if (cameraMediaRecorder && cameraMediaRecorder.state !== 'inactive') {
+        cameraMediaRecorder.stop();
+      } else {
+        const snapUrl = appState.camera._fallbackVideoSnapshot || document.getElementById('cameraSimCanvas').toDataURL('image/png');
+        showCapturedMediaResult('video_snap', snapUrl, null, `Video_Kamera_${Date.now()}.png`, `Video selesai direkam (${appState.camera.recSeconds} detik)`);
+      }
+    }
+
+    function stopCameraRecordingTimer() {
+      if (cameraRecInterval) {
+        clearInterval(cameraRecInterval);
+        cameraRecInterval = null;
+      }
+    }
+
+    function showCapturedMediaResult(type, url, blob, fileName, summaryText) {
+      appState.camera.capturedType = type;
+      appState.camera.capturedUrl = url;
+      appState.camera.capturedBlob = blob;
+      appState.camera.capturedName = fileName;
+
+      document.getElementById('cameraBottomControls').classList.add('hidden');
+      document.getElementById('cameraCapturePreviewBox').classList.remove('hidden');
+      document.getElementById('capturedMediaMetaText').textContent = `${summaryText} • ${fileName}`;
+
+      const imgEl = document.getElementById('capturedPhotoPreviewImg');
+      const vidEl = document.getElementById('capturedVideoPreviewEl');
+
+      if (type === 'image' || type === 'video_snap') {
+        imgEl.src = url;
+        imgEl.classList.remove('hidden');
+        vidEl.classList.add('hidden');
+      } else {
+        vidEl.src = url;
+        vidEl.classList.remove('hidden');
+        imgEl.classList.add('hidden');
+      }
+    }
+
+    function retakeCameraMedia() {
+      appState.camera.capturedType = null;
+      appState.camera.capturedUrl = null;
+      appState.camera.capturedBlob = null;
+      document.getElementById('cameraCapturePreviewBox').classList.add('hidden');
+      document.getElementById('cameraBottomControls').classList.remove('hidden');
+      setCameraCaptureMode(appState.camera.mode);
+    }
+
+    function saveCapturedMediaToPhoneGallery() {
+      if (!appState.camera.capturedUrl) return;
+      const link = document.createElement('a');
+      link.href = appState.camera.capturedUrl;
+      link.download = appState.camera.capturedName || `Aligmontionmager_${Date.now()}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      appState.galleryItems.unshift({
+        id: 'gal-' + Date.now(),
+        name: appState.camera.capturedName,
+        type: appState.camera.capturedType === 'video' ? 'video' : 'image',
+        source: 'Kamera APK',
+        url: appState.camera.capturedUrl,
+        theme: 'sky'
+      });
+
+      updateCameraGalleryThumb();
+      renderProjects();
+      renderPhoneGallery();
+      showToast('Tersimpan ke Galeri HP', `${appState.camera.capturedName} disimpan ke penyimpanan & Galeri HP.`);
+    }
+
+    function sendCapturedMediaToEditor() {
+      if (!appState.camera.capturedUrl) return;
+      const mediaUrl = appState.camera.capturedUrl;
+      const mediaName = appState.camera.capturedName;
+      const isVideo = appState.camera.capturedType === 'video';
+
+      appState.galleryItems.unshift({
+        id: 'gal-' + Date.now(),
+        name: mediaName,
+        type: isVideo ? 'video' : 'image',
+        source: 'Kamera APK',
+        url: mediaUrl,
+        theme: 'sky'
+      });
+      updateCameraGalleryThumb();
+      renderProjects();
+      renderPhoneGallery();
+
+      closeCameraStudio();
+      openEditorWorkspace(mediaName, 'sky');
+
+      if (isVideo) {
+        const vid = document.createElement('video');
+        vid.src = mediaUrl;
+        vid.loop = true;
+        vid.muted = true;
+        vid.play();
+        appState.editor.uploadedVideo = vid;
+        appState.editor.uploadedImage = null;
+      } else {
+        const img = new Image();
+        img.onload = () => {
+          appState.editor.uploadedImage = img;
+          appState.editor.uploadedVideo = null;
+        };
+        img.src = mediaUrl;
+      }
+
+      showToast('Dimuat ke Editor APK', `${mediaName} siap diedit dengan 5.000 fitur & 100 filter.`);
+    }
+
+    // Phone Gallery Modal
+    function openPhoneGalleryModal() {
+      renderPhoneGallery();
+      const modal = document.getElementById('phoneGalleryModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePhoneGalleryModal() {
+      document.getElementById('phoneGalleryModal').classList.add('hidden');
+      document.getElementById('phoneGalleryModal').classList.remove('flex');
+    }
+
+    function handlePhoneGalleryImport(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      files.forEach((file, idx) => {
+        const url = URL.createObjectURL(file);
+        appState.galleryItems.unshift({
+          id: 'gal-' + Date.now() + '-' + idx,
+          name: file.name,
+          type: file.type.startsWith('video/') ? 'video' : 'image',
+          source: 'Galeri HP',
+          url: url,
+          theme: idx % 2 === 0 ? 'sky' : 'cyber'
+        });
+      });
+
+      updateCameraGalleryThumb();
+      renderProjects();
+      renderPhoneGallery();
+      showToast('Media Diimpor', `${files.length} berkas dari Galeri HP berhasil ditambahkan.`);
+    }
+
+    function renderPhoneGallery() {
+      const grid = document.getElementById('phoneGalleryGrid');
+      if (!grid) return;
+
+      grid.innerHTML = appState.galleryItems.map(item => {
+        const hasThumbUrl = Boolean(item.url);
+        const isVid = item.type === 'video';
+        return `
+          <div class="liquid-glass rounded-2xl p-2 flex flex-col justify-between border border-white/25">
+            <div class="h-24 rounded-xl overflow-hidden bg-gradient-to-br ${item.theme === 'sky' ? 'from-emerald-400/60 to-sky-600/60' : 'from-indigo-700/60 to-cyan-600/50'} flex items-center justify-center relative mb-2">
+              ${hasThumbUrl && !isVid
+                ? `<img src="${item.url}" alt="${item.name}" class="w-full h-full object-cover" />`
+                : `<svg class="w-8 h-8 text-white/90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    ${isVid
+                      ? '<polygon points="5 3 19 12 5 21 5 3" />'
+                      : '<rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="8.5" cy="9.5" r="1.5" /><path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 20" />'
+                    }
+                   </svg>`
+              }
+              <span class="absolute top-1.5 left-1.5 text-[8px] font-extrabold px-1.5 py-0.5 rounded-full bg-black/55 text-cyan-100">${item.source}</span>
+              <span class="absolute bottom-1.5 right-1.5 text-[8px] font-extrabold px-1.5 py-0.5 rounded-full bg-black/55 text-emerald-200">${isVid ? 'VIDEO' : 'FOTO'}</span>
+            </div>
+            <p class="text-[10px] font-extrabold text-white truncate mb-1.5">${item.name}</p>
+            <button onclick="loadGalleryItemIntoEditor('${item.id}')" class="w-full py-1.5 rounded-full bg-white text-slate-950 text-[10px] font-black active:scale-95 transition-transform">
+              Edit di APK
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function loadGalleryItemIntoEditor(itemId) {
+      const item = appState.galleryItems.find(g => g.id === itemId);
+      if (!item) return;
+
+      closePhoneGalleryModal();
+      openEditorWorkspace(item.name, item.theme || 'sky');
+
+      if (item.url) {
+        if (item.type === 'video') {
+          const vid = document.createElement('video');
+          vid.src = item.url;
+          vid.loop = true;
+          vid.muted = true;
+          vid.play();
+          appState.editor.uploadedVideo = vid;
+          appState.editor.uploadedImage = null;
+        } else {
+          const img = new Image();
+          img.onload = () => {
+            appState.editor.uploadedImage = img;
+            appState.editor.uploadedVideo = null;
+          };
+          img.src = item.url;
+        }
+      }
+
+      showToast('Media Dimuat ke Editor', `${item.name} dibuka pada kanvas & timeline.`);
+    }
+
+    // Settings & Modals
+    function openSettingsModal() {
+      const m = document.getElementById('settingsModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const m = document.getElementById('settingsModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function toggleLiquidGlassUI() {
+      appState.liquidGlassEnabled = !appState.liquidGlassEnabled;
+      const btn = document.getElementById('toggleLiquidGlassBtn');
+      const desc = document.getElementById('uiModeDesc');
+      const glassPill = document.getElementById('toggleWallpaperGlassBtn');
+
+      if (appState.liquidGlassEnabled) {
+        document.body.classList.remove('solid-ui-mode');
+        btn.className = 'w-14 h-8 rounded-full bg-emerald-400 p-1 transition-all flex items-center justify-end shrink-0';
+        desc.textContent = 'Aktif: Kaca transparan cerah ala iPhone dengan kilau tepi';
+        if (glassPill) {
+          glassPill.className = 'px-3 py-1 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-black';
+          glassPill.textContent = 'Kaca Aktif';
+        }
+        showToast('UI Liquid Glass Aktif', 'Efek kaca transparan iPhone diaktifkan.');
+      } else {
+        document.body.classList.add('solid-ui-mode');
+        btn.className = 'w-14 h-8 rounded-full bg-slate-600 p-1 transition-all flex items-center justify-start shrink-0';
+        desc.textContent = 'Nonaktif: Mode solid datar kontras tinggi tanpa transparansi';
+        if (glassPill) {
+          glassPill.className = 'px-3 py-1 rounded-full bg-white/15 text-white text-[10px] font-bold';
+          glassPill.textContent = 'Solid';
+        }
+        showToast('UI Mode Solid Aktif', 'Tampilan diubah ke mode solid datar.');
+      }
+    }
+
+    function toggleHeroMascot() {
+      appState.showMascot = !appState.showMascot;
+      const btn = document.getElementById('toggleMascotBtn');
+      const mascot = document.getElementById('heroMascotContainer');
+
+      if (appState.showMascot) {
+        mascot.classList.remove('hidden');
+        btn.className = 'w-14 h-8 rounded-full bg-emerald-400 p-1 transition-all flex items-center justify-end shrink-0';
+      } else {
+        mascot.classList.add('hidden');
+        btn.className = 'w-14 h-8 rounded-full bg-slate-600 p-1 transition-all flex items-center justify-start shrink-0';
+      }
+    }
+
+    function clearAppCache() {
+      appState.cacheSizeMB = 0.0;
+      document.getElementById('cacheSizeText').textContent = 'Ukuran cache sementara: 0.0 MB (Bersih)';
+      showToast('Cache Berhasil Dihapus', 'Seluruh berkas sementara render telah dibersihkan.');
+    }
+
+    function openNotificationsModal() {
+      document.getElementById('notifDot').classList.add('hidden');
+      const m = document.getElementById('notificationsModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeNotificationsModal() {
+      const m = document.getElementById('notificationsModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // Editor Workspace
+    let canvasAnimReq = null;
+
+    function openEditorWorkspace(title, theme) {
+      appState.editor.projectName = title || 'Proyek Baru';
+      document.getElementById('editorProjectTitle').textContent = appState.editor.projectName;
+      const preset = RATIO_PRESETS[appState.selectedHomeRatio] || RATIO_PRESETS['16:9'];
+      setEditorAspectRatio(appState.selectedHomeRatio, preset.w, preset.h, preset.label, true);
+      document.getElementById('editorWorkspace').classList.add('open');
+      filterFeaturesList();
+      renderFiltersGrid();
+      startCanvasRenderLoop();
+    }
+
+    function openEditorWithDrawer(drawerName) {
+      openEditorWorkspace('Proyek Studio 3.6', 'sky');
+      switchEditorDrawer(drawerName);
+    }
+
+    function closeEditorWorkspace() {
+      appState.editor.isPlaying = false;
+      cancelAnimationFrame(canvasAnimReq);
+      document.getElementById('editorWorkspace').classList.remove('open');
+    }
+
+    function quickActionTrigger(actionLabel) {
+      openEditorWorkspace(actionLabel + ' Project', 'cyber');
+      showToast(actionLabel + ' Siap', 'Layer otomatis disiapkan pada timeline Aligmontionmager.');
+    }
+
+    function setEditorAspectRatio(ratioLabel, widthPx, heightPx, descName, silent) {
+      appState.editor.aspectRatio = ratioLabel;
+      appState.editor.canvasWidth = widthPx;
+      appState.editor.canvasHeight = heightPx;
+
+      const canvas = document.getElementById('editorCanvas');
+      canvas.width = widthPx;
+      canvas.height = heightPx;
+
+      const wrapper = document.getElementById('canvasFrameWrapper');
+      wrapper.style.aspectRatio = `${widthPx} / ${heightPx}`;
+      if (heightPx > widthPx) {
+        wrapper.style.width = 'auto';
+        wrapper.style.height = '100%';
+        wrapper.style.maxHeight = '210px';
+        wrapper.style.maxWidth = '100%';
+      } else {
+        wrapper.style.width = '100%';
+        wrapper.style.height = 'auto';
+        wrapper.style.maxWidth = '360px';
+        wrapper.style.maxHeight = '210px';
+      }
+
+      document.getElementById('headerRatioBtn').textContent = ratioLabel;
+      document.getElementById('hudRatioBadge').textContent = `${ratioLabel} (${widthPx}x${heightPx})`;
+      document.getElementById('timelineRatioTag').textContent = ratioLabel;
+      updateEditorMetaHeader();
+
+      document.querySelectorAll('.ratio-opt-btn').forEach(btn => {
+        btn.className = btn.dataset.ratioOpt === ratioLabel
+          ? 'ratio-opt-btn p-2 rounded-2xl bg-white text-slate-950 text-left border border-white transition-all'
+          : 'ratio-opt-btn p-2 rounded-2xl bg-white/15 text-white text-left border border-white/20 transition-all';
+      });
+
+      if (!silent) {
+        showToast(`Rasio Kanvas ${ratioLabel}`, `Dimensi diubah ke ${widthPx}x${heightPx} (${descName || 'Kustom'}).`);
+      }
+    }
+
+    function applyCustomAspectRatio() {
+      const w = Math.max(240, Math.min(3840, Number(document.getElementById('customRatioW').value) || 1080));
+      const h = Math.max(240, Math.min(3840, Number(document.getElementById('customRatioH').value) || 1350));
+      setEditorAspectRatio(`${w}:${h}`, w, h, 'Resolusi Kustom', false);
+    }
+
+    function updateEditorMetaHeader() {
+      const count = appState.editor.activeFeatures.length;
+      document.getElementById('editorStatusMeta').textContent =
+        `${appState.editor.aspectRatio} • 60 FPS • ${count} Efek Aktif`;
+    }
+
+    function switchEditorDrawer(tab) {
+      ['ratio', 'features', 'filters', 'transform', 'layers'].forEach(name => {
+        const cap = name.charAt(0).toUpperCase() + name.slice(1);
+        const panel = document.getElementById('drawer' + cap);
+        const btn = document.getElementById('tabBtn' + cap);
+        if (!panel || !btn) return;
+        if (name === tab) {
+          panel.classList.remove('hidden');
+          panel.classList.remove('drawer-panel');
+          void panel.offsetWidth;
+          panel.classList.add('drawer-panel');
+          btn.className = 'py-2 rounded-full bg-white text-slate-950 text-[10px] font-extrabold transition-all shadow';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'py-2 rounded-full bg-white/15 text-white text-[10px] font-bold transition-all';
+        }
+      });
+    }
+
+    function filterFeaturesList() {
+      const query = (document.getElementById('featureSearchInput').value || '').toLowerCase().trim();
+      const cat = document.getElementById('featureCategorySelect').value;
+      const container = document.getElementById('featuresVirtualGrid');
+
+      const matched = ALL_5000_FEATURES.filter(item => {
+        const catOk = cat === 'ALL' || item.category === cat;
+        const textOk = !query || item.name.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
+        return catOk && textOk;
+      });
+
+      const visibleSlice = matched.slice(0, 90);
+      container.innerHTML = visibleSlice.map(feat => {
+        const isActive = appState.editor.activeFeatures.some(f => f.id === feat.id);
+        return `
+          <button onclick="toggleEditFeature(${feat.id})" class="p-2 rounded-2xl text-left border transition-all ${
+            isActive
+              ? 'bg-emerald-400/35 border-emerald-300 text-white shadow'
+              : 'bg-white/10 hover:bg-white/20 border-white/15 text-cyan-50'
+          }">
+            <span class="block text-[10px] font-extrabold truncate">${feat.name}</span>
+            <span class="block text-[9px] text-cyan-200/80 truncate">${feat.category}</span>
+          </button>
+        `;
+      }).join('');
+
+      if (matched.length > 90) {
+        container.insertAdjacentHTML('beforeend', `
+          <div class="col-span-full text-center py-1.5 text-[10px] text-cyan-200">
+            Menampilkan 90 dari ${matched.length.toLocaleString('id-ID')} fitur tersedia.
+          </div>
+        `);
+      }
+    }
+
+    function toggleEditFeature(featureId) {
+      const feat = ALL_5000_FEATURES.find(f => f.id === featureId);
+      if (!feat) return;
+      const idx = appState.editor.activeFeatures.findIndex(f => f.id === featureId);
+      if (idx >= 0) appState.editor.activeFeatures.splice(idx, 1);
+      else appState.editor.activeFeatures.push(feat);
+
+      const count = appState.editor.activeFeatures.length;
+      updateEditorMetaHeader();
+      document.getElementById('timelineFxSummary').textContent = `Layer 2 • Efek & Color Grading (${count} Aktif)`;
+      filterFeaturesList();
+      showToast('Efek Diperbarui', `${feat.name} diterapkan ke layer kanvas.`);
+    }
+
+    function renderFiltersGrid() {
+      const container = document.getElementById('filtersGridContainer');
+      container.innerHTML = ALL_100_FILTERS.map(flt => {
+        const isSelected = appState.editor.activeFilterIndex === flt.id;
+        return `
+          <button onclick="selectCanvasFilter(${flt.id})" class="p-2 rounded-2xl border text-left transition-all ${
+            isSelected
+              ? 'bg-cyan-400/35 border-cyan-200 text-white'
+              : 'bg-white/10 hover:bg-white/20 border-white/15 text-cyan-100'
+          }">
+            <div class="w-full h-5 rounded-lg mb-1 bg-gradient-to-r from-emerald-400 via-cyan-400 to-indigo-500" style="filter: ${flt.cssFilter};"></div>
+            <span class="block text-[9px] font-bold truncate">#${flt.id + 1} ${flt.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCanvasFilter(filterId) {
+      appState.editor.activeFilterIndex = filterId;
+      const flt = ALL_100_FILTERS[filterId];
+      document.getElementById('hudFilterBadge').textContent = `${flt.name} (${appState.editor.filterIntensity}%)`;
+      renderFiltersGrid();
+    }
+
+    function updateFilterIntensity(val) {
+      appState.editor.filterIntensity = Number(val);
+      document.getElementById('filterIntensityVal').textContent = `${val}%`;
+      const flt = ALL_100_FILTERS[appState.editor.activeFilterIndex];
+      document.getElementById('hudFilterBadge').textContent = `${flt.name} (${val}%)`;
+    }
+
+    function updateTransformProp(prop, val) {
+      appState.editor[prop] = Number(val);
+      if (prop === 'sharpen' && Number(val) > 25) {
+        appState.editor.aiEnhanced = true;
+        document.getElementById('hudEnhanceBadge').classList.remove('hidden');
+      }
+    }
+
+    function updateEasingCurve(curve) {
+      appState.editor.easingCurve = curve;
+      showToast('Kurva Keyframe Diubah', `Interpolasi gerak diatur ke mode ${curve.toUpperCase()}.`);
+    }
+
+    function updateCanvasOverlayText(txt) {
+      appState.editor.overlayText = txt;
+    }
+
+    function toggleVectorBadgeLayer() {
+      appState.editor.showOverlayText = !appState.editor.showOverlayText;
+      document.getElementById('toggleBadgeLayerBtn').textContent =
+        `HUD Teks: ${appState.editor.showOverlayText ? 'ON' : 'OFF'}`;
+    }
+
+    function handleMediaUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      if (file.type.startsWith('video/')) {
+        const vid = document.createElement('video');
+        vid.src = url;
+        vid.loop = true;
+        vid.muted = true;
+        vid.play();
+        appState.editor.uploadedVideo = vid;
+        appState.editor.uploadedImage = null;
+        showToast('Video Dimuat', `Berkas ${file.name} berhasil masuk ke timeline.`);
+      } else {
+        const img = new Image();
+        img.onload = () => {
+          appState.editor.uploadedImage = img;
+          appState.editor.uploadedVideo = null;
+          showToast('Foto Dimuat', `Gambar ${file.name} siap diedit.`);
+        };
+        img.src = url;
+      }
+    }
+
+    function toggleCanvasPlayback() {
+      appState.editor.isPlaying = !appState.editor.isPlaying;
+      const svg = document.getElementById('playIconSvg');
+      svg.innerHTML = appState.editor.isPlaying
+        ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
+        : '<path d="M8 5v14l11-7z" />';
+    }
+
+    function scrubTimeline(val) {
+      appState.editor.timelinePercent = Number(val);
+      const sec = Math.floor((Number(val) / 100) * 12);
+      const frames = Math.floor(((Number(val) % 10) / 10) * 59);
+      document.getElementById('timecodeDisplay').textContent =
+        `00:${String(sec).padStart(2, '0')}:${String(frames).padStart(2, '0')} / 00:12:00`;
+    }
+
+    function addKeyframeAtCurrentTime() {
+      appState.editor.keyframes.push(appState.editor.timelinePercent);
+      document.getElementById('keyframeCountTag').textContent = `${appState.editor.keyframes.length} Keyframes`;
+      showToast('Keyframe Ditambahkan', `Titik kunci animasi dikunci pada ${appState.editor.timelinePercent}%.`);
+    }
+
+    function resetAllEffects() {
+      appState.editor.activeFeatures = [];
+      appState.editor.activeFilterIndex = 0;
+      appState.editor.scale = 100;
+      appState.editor.rotation = 0;
+      appState.editor.sharpen = 0;
+      appState.editor.aiEnhanced = false;
+      document.getElementById('sliderScale').value = 100;
+      document.getElementById('sliderRotation').value = 0;
+      document.getElementById('sliderSharpen').value = 0;
+      document.getElementById('hudEnhanceBadge').classList.add('hidden');
+      document.getElementById('hudFilterBadge').textContent = 'Normal Original (100%)';
+      updateEditorMetaHeader();
+      document.getElementById('timelineFxSummary').textContent = 'Layer 2 • Efek & Color Grading (0 Aktif)';
+      filterFeaturesList();
+      renderFiltersGrid();
+      showToast('Canvas Direset', 'Semua efek dan filter dikembalikan ke pengaturan awal.');
+    }
+
+    function exportCurrentProject() {
+      appState.projects.unshift({
+        id: 'proj-' + Date.now(),
+        title: appState.editor.projectName,
+        duration: '00:00:12',
+        resolution: `1080P • ${appState.editor.aspectRatio}`,
+        status: 'Edited',
+        theme: 'sky'
+      });
+      renderProjects();
+      showToast(`Export ${appState.editor.aspectRatio} Selesai`, 'Proyek berhasil dirender 60 FPS dan disimpan ke Library.');
+    }
+
+    function startCanvasRenderLoop() {
+      const canvas = document.getElementById('editorCanvas');
+      const ctx = canvas.getContext('2d');
+
+      function renderFrame() {
+        if (appState.editor.isPlaying) {
+          appState.editor.frameTick += 0.045;
+          appState.editor.timelinePercent = (appState.editor.timelinePercent + 0.25) % 100;
+          document.getElementById('timelineScrubber').value = appState.editor.timelinePercent;
+          scrubTimeline(Math.floor(appState.editor.timelinePercent));
+        }
+
+        const w = canvas.width;
+        const h = canvas.height;
+        const t = appState.editor.frameTick;
+
+        ctx.save();
+        ctx.clearRect(0, 0, w, h);
+
+        const fxList = appState.editor.activeFeatures;
+        const hasShake = fxList.some(f => /Shake|Oscillate|Beat/.test(f.name));
+        const hasPulse = fxList.some(f => /Pulse|Zoom|Bounce/.test(f.name));
+        const hasSwing = fxList.some(f => /Swing|Tilt|Flip|Swirl/.test(f.name));
+        const hasRGB = fxList.some(f => /RGB|Chromatic|Glitch/.test(f.name));
+        const hasMirror = fxList.some(f => /Mirror|Kaleidoscope|Tile/.test(f.name));
+        const hasGlow = fxList.some(f => /Glow|Rays|Flare|Neon/.test(f.name));
+        const hasVignette = fxList.some(f => /Vignette|Shadow|Noir/.test(f.name));
+        const hasBlur = fxList.some(f => /Blur|Ghosting|Echo/.test(f.name));
+
+        const flt = ALL_100_FILTERS[appState.editor.activeFilterIndex];
+        let combinedFilter = flt && flt.cssFilter !== 'none' ? flt.cssFilter : '';
+        if (appState.editor.aiEnhanced || appState.editor.sharpen > 0) {
+          const boostContrast = 114 + Math.round(appState.editor.sharpen * 0.25);
+          combinedFilter += ` contrast(${boostContrast}%) saturate(120%) brightness(105%)`;
+        }
+        if (hasBlur) combinedFilter += ' blur(2px)';
+        if (hasGlow) combinedFilter += ' brightness(115%) saturate(130%)';
+        ctx.filter = combinedFilter.trim() || 'none';
+
+        const easeWave = appState.editor.easingCurve === 'bounce'
+          ? Math.abs(Math.sin(t * 4)) * Math.cos(t * 2)
+          : Math.sin(t * 3);
+
+        const shakeX = hasShake ? Math.sin(t * 15) * (w * 0.016) : 0;
+        const shakeY = hasShake ? Math.cos(t * 13) * (h * 0.016) : 0;
+        const pulseScale = hasPulse ? 1 + easeWave * 0.09 : 1;
+        const swingAngle = hasSwing ? Math.sin(t * 3.5) * 6 : 0;
+
+        ctx.translate(w / 2 + shakeX, h / 2 + shakeY);
+        ctx.rotate(((appState.editor.rotation + swingAngle) * Math.PI) / 180);
+        const finalScale = (appState.editor.scale / 100) * pulseScale;
+        ctx.scale(hasMirror ? -finalScale : finalScale, finalScale);
+        ctx.translate(-w / 2, -h / 2);
+
+        if (appState.editor.uploadedVideo) {
+          ctx.drawImage(appState.editor.uploadedVideo, 0, 0, w, h);
+        } else if (appState.editor.uploadedImage) {
+          ctx.drawImage(appState.editor.uploadedImage, 0, 0, w, h);
+        } else {
+          const grad = ctx.createLinearGradient(0, 0, w, h);
+          grad.addColorStop(0, '#0d9488');
+          grad.addColorStop(0.5, '#0284c7');
+          grad.addColorStop(1, '#1e1b4b');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          const minDim = Math.min(w, h);
+          for (let i = 0; i < 4; i++) {
+            const cx = w * (0.24 + i * 0.18) + Math.sin(t + i) * (w * 0.05);
+            const cy = h * 0.48 + Math.cos(t * 1.2 + i) * (h * 0.07);
+            const radius = minDim * 0.24;
+            const orbGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, radius);
+            orbGrad.addColorStop(0, 'rgba(167, 243, 208, 0.88)');
+            orbGrad.addColorStop(0.5, 'rgba(34, 211, 238, 0.36)');
+            orbGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+            ctx.fillStyle = orbGrad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.strokeStyle = 'rgba(255,255,255,0.78)';
+          ctx.lineWidth = Math.max(3, minDim * 0.008);
+          ctx.beginPath();
+          ctx.arc(w / 2, h / 2, minDim * 0.19 + Math.sin(t * 2) * (minDim * 0.02), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        if (hasRGB) {
+          ctx.globalCompositeOperation = 'screen';
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.65)';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(18 + Math.sin(t * 10) * 8, 18, w - 36, h - 36);
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.65)';
+          ctx.strokeRect(18 - Math.sin(t * 10) * 8, 18, w - 36, h - 36);
+          ctx.globalCompositeOperation = 'source-over';
+        }
+
+        ctx.restore();
+
+        if (hasVignette) {
+          const vig = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.25, w / 2, h / 2, Math.max(w, h) * 0.72);
+          vig.addColorStop(0, 'rgba(0,0,0,0)');
+          vig.addColorStop(1, 'rgba(0,0,0,0.72)');
+          ctx.fillStyle = vig;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        if (appState.editor.showOverlayText && appState.editor.overlayText.trim()) {
+          const fontSize = Math.max(18, Math.round(Math.min(w, h) * 0.042));
+          ctx.save();
+          ctx.font = `800 ${fontSize}px Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+          const textW = ctx.measureText(appState.editor.overlayText).width + 28;
+          const boxH = fontSize + 14;
+          const boxX = (w - textW) / 2;
+          const boxY = h - boxH - Math.round(h * 0.04);
+          ctx.beginPath();
+          ctx.roundRect(boxX, boxY, textW, boxH, 10);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillText(appState.editor.overlayText, w / 2, boxY + boxH - 7);
+          ctx.restore();
+        }
+
+        canvasAnimReq = requestAnimationFrame(renderFrame);
+      }
+
+      cancelAnimationFrame(canvasAnimReq);
+      renderFrame();
+    }
+
+    // Local AI Assistant ('si', 'is', '-di')
+    function openLocalAIModal(presetCmd) {
+      const modal = document.getElementById('localAIModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const chatBox = document.getElementById('aiChatMessages');
+      if (chatBox.children.length === 0) appendAIMessage('si', LOCAL_AI_RESPONSES.default);
+      if (presetCmd) executeLocalAICommand(presetCmd);
+    }
+
+    function closeLocalAIModal() {
+      document.getElementById('localAIModal').classList.add('hidden');
+      document.getElementById('localAIModal').classList.remove('flex');
+    }
+
+    function appendAIMessage(sender, text) {
+      const chatBox = document.getElementById('aiChatMessages');
+      const isUser = sender === 'user';
+      chatBox.insertAdjacentHTML('beforeend', `
+        <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[88%] rounded-2xl px-3.5 py-2.5 leading-relaxed ${
+            isUser
+              ? 'bg-white text-slate-950 font-semibold'
+              : 'liquid-glass text-cyan-50 border border-white/30'
+          }">
+            ${!isUser ? '<span class="block text-[10px] font-extrabold text-emerald-300 mb-1">AI Lokal si • Offline Engine</span>' : ''}
+            <p>${text}</p>
+          </div>
+        </div>
+      `);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function handleAIChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('aiCommandInput');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      executeLocalAICommand(val);
+    }
+
+    function executeLocalAICommand(rawCmd) {
+      appendAIMessage('user', rawCmd);
+      const cmd = rawCmd.toLowerCase().trim();
+
+      let reply = '';
+      if (cmd.startsWith('-di')) {
+        appState.editor.aiEnhanced = true;
+        appState.editor.sharpen = 85;
+        document.getElementById('hudEnhanceBadge').classList.remove('hidden');
+        reply = cmd.includes('4k') ? LOCAL_AI_RESPONSES.di_4k : LOCAL_AI_RESPONSES.di;
+        showToast('AI Lokal (-di) Aktif', 'Foto dan video dijernihkan secara otomatis pada kanvas.');
+      } else if (cmd.startsWith('is')) {
+        reply = cmd.includes('rasio') ? LOCAL_AI_RESPONSES.is_rasio : LOCAL_AI_RESPONSES.is;
+      } else {
+        reply = LOCAL_AI_RESPONSES.default;
+      }
+
+      setTimeout(() => appendAIMessage('si', reply), 220);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateIOSClock();
+      setInterval(updateIOSClock, 15000);
+      renderAppLogos();
+      renderProjects();
+      renderTemplates();
+      renderPhoneGallery();
+      updateCameraGalleryThumb();
+      initDockbarDragScrub();
+      requestAnimationFrame(() => updateDockSlidingPill('home', false));
+      playEntrySplashSequence(false);
+    });
+  </script>
+</body>
+</html>
